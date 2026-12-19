@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import { site, pillars, sectors, plasticColours, bookMeetingHref } from '../data/site';
 import { categories, products, productsInCategory } from '../data/products';
 import ProductCard from '../components/ProductCard.astro';
+import SuppliedMap from '../components/SuppliedMap.astro';
 import { spaces, comingSoon } from '../data/spaces';
 
 const title = 'Anti-ligature furniture for mental health spaces | Cranium Healing Spaces';
@@ -278,6 +279,9 @@ const icons = ['cr-bd2', 'cr-ca', 'cr-tuc', 'cr-mdl-cnr', 'cr-obc2-n', 'cr-drt-h
       </article>
     </div>
   </section>
+
+  <!-- WHERE WE SUPPLY -->
+  <SuppliedMap tint />
 
   <!-- COMING SOON -->
   <section class="section soon">

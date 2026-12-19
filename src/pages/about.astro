@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { site, pillars } from '../data/site';
+import SuppliedMap from '../components/SuppliedMap.astro';
 
 const features = [
   ['Anti-ligature design', 'Rounded corners, no exposed anchor points and no protrusions reduce ligature risk and the opportunity for self-harm.'],
@@ -57,7 +58,9 @@ const steps = [
     </div>
   </section>
 
-  <section class="section tint" id="philosophy">
+  <SuppliedMap tint />
+
+  <section class="section" id="philosophy">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Design philosophy</span>
@@ -158,7 +161,7 @@ const steps = [
   .pillars article {
     padding: 1.6rem;
     border-radius: var(--radius);
-    background: var(--paper);
+    background: var(--white);
   }
   .pi {
     display: grid;
