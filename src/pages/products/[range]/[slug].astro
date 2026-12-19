@@ -67,7 +67,7 @@ const jsonLd = [
   <section class="detail">
     <div class="wrap detail-grid">
       <div class="media">
-        <div class="stage"><img src={p.image} alt={p.name} fetchpriority="high" data-stage-img data-mask={rc ? `/images/products/masks/${imgKey}.png` : undefined} data-ref={rc?.ref} /></div>
+        <div class="stage"><div class="frame"><img src={p.image} alt={p.name} fetchpriority="high" data-stage-img data-mask={rc ? `/images/products/masks/${imgKey}.png` : undefined} data-ref={rc?.ref} /><img class="tint" data-tint src={p.image} alt="" aria-hidden="true" /><svg width="0" height="0" class="fx" aria-hidden="true"><filter id="rc-filter" color-interpolation-filters="sRGB"><feColorMatrix data-fx type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" /></filter></svg></div></div>
       </div>
 
       <div class="info">
@@ -262,6 +262,7 @@ const jsonLd = [
           g.clearRect(0, 0, w, h);
           g.drawImage(m, 0, 0, w, h);
           const mask = g.getImageData(0, 0, w, h).data;
+          if (!mask.some((v, i) => i % 4 === 3 && v > 0)) return null;
           return { w, h, px, mask };
         })
         .catch(() => null);
@@ -269,13 +270,34 @@ const jsonLd = [
     };
     const paint = async (hex: string) => {
       const d = await prepare();
-      if (!d || !img) return;
+      if (!img) return;
+      if (!d) {
+        // Fallback where the browser blocks reading pixels: an SVG colour-matrix filter on a
+        // masked copy of the image gives the same brightness-preserving recolour.
+        const tint = document.querySelector<HTMLImageElement>('[data-tint]');
+        const fx = document.querySelector('[data-fx]');
+        if (tint && fx && img.dataset.mask) {
+          const ref = (Number(img.dataset.ref) || 128) / 255;
+          const k = ref > 200 / 255 ? 0.6 : 1;
+          const rows = [1, 3, 5].map((i) => {
+            const t = parseInt(hex.slice(i, i + 2), 16) / 255;
+            const g = (t * k) / ref;
+            return `${0.2126 * g} ${0.7152 * g} ${0.0722 * g} 0 ${t * (1 - k)}`;
+          });
+          fx.setAttribute('values', `${rows.join('  ')}  0 0 0 1 0`);
+          const u = `url("${new URL(img.dataset.mask, location.href).href}")`;
+          tint.style.setProperty('-webkit-mask-image', u);
+          tint.style.setProperty('mask-image', u);
+          tint.classList.add('on');
+        }
+        return;
+      }
       const ref = Number(img.dataset.ref) || 128;
       const k = ref > 200 ? 0.6 : 1; // soften texture on very light bodies
       const t = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
       const out = new Uint8ClampedArray(d.px);
       for (let i = 0; i < out.length; i += 4) {
-        const m = d.mask[i] / 255;
+        const m = d.mask[i + 3] / 255;
         if (m === 0) continue;
         const y = 0.2126 * d.px[i] + 0.7152 * d.px[i + 1] + 0.0722 * d.px[i + 2];
         const r = 1 + (y / ref - 1) * k;
@@ -311,6 +333,7 @@ const jsonLd = [
       code.textContent = 'Choose a colour to preview it';
       if (ctx) ctx.value = base;
       if (img) img.src = original;
+      document.querySelector('[data-tint]')?.classList.remove('on');
       reset.hidden = true;
     });
     // Start loading the pixel data when the visitor shows interest, so the first click is quick.
@@ -560,8 +583,29 @@ const jsonLd = [
     text-underline-offset: 3px;
     cursor: pointer;
   }
-  .stage img {
-    transition: opacity 0.2s ease;
+  .frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .fx {
+    position: absolute;
+  }
+  .stage .tint {
+    position: absolute;
+    inset: 0;
+    display: none;
+    filter: url(#rc-filter);
+    mix-blend-mode: normal;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+  .stage .tint.on {
+    display: block;
   }
   .info .ctas {
     margin: 1.6rem 0 2rem;
