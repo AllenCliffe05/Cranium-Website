@@ -34,7 +34,7 @@ const regions = [...new Set(supplied.map((c) => c.region))];
         regions.map((r) => (
           <li>
             <h3>{r}</h3>
-            <p>{supplied.filter((c) => c.region === r).map((c) => c.name).join(', ')}</p>
+            <ul class="names">{supplied.filter((c) => c.region === r).map((c) => <li>{c.name}</li>)}</ul>
           </li>
         ))
       }
@@ -79,10 +79,15 @@ const regions = [...new Set(supplied.map((c) => c.region))];
     color: var(--muted);
     margin-bottom: 0.4rem;
   }
-  .regions p {
+  .names {
+    list-style: none;
     margin: 0;
+    padding: 0;
     color: var(--teal);
     font-weight: 500;
+  }
+  .names li + li {
+    margin-top: 0.3rem;
   }
   .cta {
     margin-top: 2rem;
