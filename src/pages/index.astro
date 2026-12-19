@@ -9,6 +9,9 @@ import { spaces, comingSoon } from '../data/spaces';
 const title = 'Anti-ligature furniture for mental health spaces | Cranium Healing Spaces';
 const description =
   'Cranium designs and manufactures safe, durable anti-ligature furniture for mental health, behavioural health and secure care environments, made to feel like care, not containment.';
+// Hero visual. Replace heroVideo with e.g. '/video/calmadillo-loop.mp4' once the film exists.
+const heroImage = '/images/rooms/hero-calmadillo-lounge.webp';
+const heroVideo: string | null = null;
 const [featuredSpace, ...otherSpaces] = spaces.slice(0, 5);
 const icons = ['cr-bd2', 'cr-ca', 'cr-tuc', 'cr-mdl-cnr', 'cr-obc2-n', 'cr-drt-h', 'securasack', 'cr-wrd-2']
   .map((s) => products[s])
@@ -16,38 +19,61 @@ const icons = ['cr-bd2', 'cr-ca', 'cr-tuc', 'cr-mdl-cnr', 'cr-obc2-n', 'cr-drt-h
 ---
 
 <BaseLayout title={title} description={description} overlayHeader>
-  <!-- HERO -->
-  <section class="hero">
-    <div class="wrap hero-grid">
+  <!-- HERO: full-screen, slow-moving visual (Moooi-style).
+       Interim: a slow zoom on the catalogue image. To use film later, set heroVideo
+       to a short silent looping MP4/WebM; the image then becomes its poster and fallback. -->
+  <section class="hero" data-hero>
+    <div class="hero-media">
+      {
+        heroVideo ? (
+          <video class="hero-film" autoplay muted loop playsinline poster={heroImage} preload="metadata" aria-hidden="true">
+            <source src={heroVideo} type={heroVideo.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+          </video>
+        ) : (
+          <img
+            class="hero-still"
+            src={heroImage}
+            alt="Calmadillo therapeutic rocking chair and side table in a calm, sunlit room"
+            width="1446"
+            height="824"
+            fetchpriority="high"
+          />
+        )
+      }
+      <div class="hero-shade" aria-hidden="true"></div>
+    </div>
+    <div class="wrap hero-inner">
       <div class="hero-copy">
-        <span class="eyebrow">Cranium Medical Products</span>
-        <h1 class="lower">Healing spaces,<br /><span>safe by design.</span></h1>
+        <span class="eyebrow">Cranium Healing Spaces</span>
+        <h1 class="lower">Healing spaces,<br />safe by design.</h1>
         <p class="lede">{site.brandLine}</p>
         <div class="hero-ctas">
-          <a class="btn btn-primary" href="/spaces/">Explore spaces <Icon name="arrow" size={18} /></a>
-          <a class="btn btn-ghost" href={bookMeetingHref}>Book a meeting</a>
+          <a class="btn btn-light" href="/spaces/">Explore spaces <Icon name="arrow" size={18} /></a>
+          <a class="btn btn-outline-light" href={bookMeetingHref}>Book a meeting</a>
         </div>
-        <ul class="hero-facts">
-          <li><strong>Since {site.founded}</strong><span>Specialist in behavioural and psychiatric care</span></li>
-          <li><strong>Made in-house</strong><span>Designed and manufactured in South Africa</span></li>
-          <li><strong>8 ranges</strong><span>To specify a complete care environment</span></li>
-        </ul>
       </div>
-      <div class="hero-media">
-        <div class="hero-blob" aria-hidden="true"></div>
-        <img
-          src="/images/rooms/hero-calmadillo-lounge.webp"
-          alt="Calmadillo therapeutic rocking chair and side table in a calm, sunlit room"
-          width="1446"
-          height="824"
-          fetchpriority="high"
-        />
-        <a class="hero-tag" href="/products/calmadillo/">
-          <span>Calmadillo Range</span>
-          <small>A calming unit for de-escalation</small>
-        </a>
-      </div>
+      <a class="hero-tag" href="/products/calmadillo/">
+        <span>Calmadillo Range</span>
+        <small>A calming unit for de-escalation</small>
+        <Icon name="arrow" size={16} />
+      </a>
     </div>
+    {
+      heroVideo && (
+        <button class="hero-pause" type="button" data-hero-pause aria-pressed="false">
+          Pause film
+        </button>
+      )
+    }
+  </section>
+
+  <!-- FACTS -->
+  <section class="facts">
+    <ul class="wrap hero-facts">
+      <li><strong>Since {site.founded}</strong><span>Specialist in behavioural and psychiatric care</span></li>
+      <li><strong>Made in-house</strong><span>Designed and manufactured in South Africa</span></li>
+      <li><strong>8 ranges</strong><span>To specify a complete care environment</span></li>
+    </ul>
   </section>
 
   <!-- STATEMENT -->
@@ -301,46 +327,161 @@ const icons = ['cr-bd2', 'cr-ca', 'cr-tuc', 'cr-mdl-cnr', 'cr-obc2-n', 'cr-drt-h
   </section>
 </BaseLayout>
 
+<script>
+  // Film controls (only present when a hero video is set): pause button, and respect reduced motion.
+  const film = document.querySelector<HTMLVideoElement>('.hero-film');
+  const pause = document.querySelector<HTMLButtonElement>('[data-hero-pause]');
+  if (film) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) film.pause();
+    pause?.addEventListener('click', () => {
+      const paused = film.paused;
+      paused ? film.play() : film.pause();
+      pause.setAttribute('aria-pressed', String(!paused));
+      pause.textContent = paused ? 'Pause film' : 'Play film';
+    });
+  }
+</script>
+
 <style>
   /* HERO */
   .hero {
-    padding-top: 132px;
-    padding-bottom: clamp(56px, 8vw, 110px);
+    position: relative;
+    min-height: min(100svh, 980px);
+    display: flex;
+    align-items: flex-end;
     overflow: hidden;
+    color: var(--white);
+    background: var(--teal-deep);
   }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.08fr;
-    gap: clamp(32px, 5vw, 80px);
-    align-items: center;
+  .hero-media {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-still,
+  .hero-film {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 45% 60%;
+  }
+  /* Slow, barely-there drift: a gentle zoom and pan over 28s, back and forth. */
+  .hero-still {
+    transform-origin: 60% 55%;
+    animation: drift 28s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from {
+      transform: scale(1.02) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.12) translate3d(-1.5%, -1%, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-still {
+      animation: none;
+      transform: scale(1.04);
+    }
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(20, 40, 48, 0.62) 0%, rgba(20, 40, 48, 0.28) 45%, rgba(20, 40, 48, 0) 75%),
+      linear-gradient(0deg, rgba(20, 40, 48, 0.45) 0%, rgba(20, 40, 48, 0) 40%);
+  }
+  .hero-inner {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    padding-top: 160px;
+    padding-bottom: clamp(48px, 7vw, 96px);
+  }
+  .hero-copy {
+    max-width: 640px;
+  }
+  .hero .eyebrow {
+    color: var(--mint);
   }
   .hero h1 {
+    color: var(--white);
     font-weight: 500;
-    margin-bottom: 0.4em;
+    font-size: clamp(2.8rem, 6.4vw, 5.6rem);
+    line-height: 1.02;
+    margin-bottom: 0.35em;
   }
-  .hero h1 span {
-    color: var(--ink);
-    opacity: 0.55;
+  .hero .lede {
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 34em;
   }
   .hero-ctas {
     display: flex;
     flex-wrap: wrap;
     gap: 0.8rem;
-    margin: 2rem 0 3rem;
+    margin-top: 2rem;
+  }
+  .btn-outline-light {
+    color: var(--white);
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    background: transparent;
+  }
+  .btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .hero-tag {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem;
+    align-items: center;
+    padding: 0.9rem 1.2rem;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--teal);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .hero-tag small {
+    grid-column: 1;
+    font-weight: 300;
+    color: var(--muted);
+  }
+  .hero-tag :global(svg) {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+  .hero-pause {
+    position: absolute;
+    right: var(--gutter);
+    top: 140px;
+    padding: 0.4em 0.9em;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--white);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .facts {
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
   }
   .hero-facts {
     list-style: none;
-    padding: 1.6rem 0 0;
-    margin: 0;
+    margin: 0 auto;
+    padding-block: 1.8rem;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1.2rem;
-    border-top: 1px solid var(--line);
   }
   .hero-facts li {
     display: grid;
     gap: 0.2rem;
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     color: var(--muted);
     line-height: 1.4;
   }
@@ -349,44 +490,6 @@ const icons = ['cr-bd2', 'cr-ca', 'cr-tuc', 'cr-mdl-cnr', 'cr-obc2-n', 'cr-drt-h
     font-size: 1.15rem;
     font-weight: 600;
     color: var(--teal);
-  }
-  .hero-media {
-    position: relative;
-  }
-  .hero-blob {
-    position: absolute;
-    inset: -14% -30% -10% 12%;
-    background: var(--mint);
-    border-radius: 48% 52% 44% 56% / 55% 45% 55% 45%;
-    opacity: 0.55;
-    z-index: -1;
-  }
-  .hero-media img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    object-position: 30% 60%;
-    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 120px;
-    box-shadow: var(--shadow);
-  }
-  .hero-tag {
-    position: absolute;
-    left: -24px;
-    bottom: 32px;
-    display: grid;
-    gap: 0.1rem;
-    padding: 0.9rem 1.2rem;
-    background: var(--white);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    text-decoration: none;
-    color: var(--teal);
-    font-weight: 500;
-  }
-  .hero-tag small {
-    font-weight: 300;
-    color: var(--muted);
   }
 
   /* STATEMENT */
@@ -858,9 +961,6 @@ const icons = ['cr-bd2', 'cr-ca', 'cr-tuc', 'cr-mdl-cnr', 'cr-obc2-n', 'cr-drt-h
 
   /* RESPONSIVE */
   @media (max-width: 1080px) {
-    .hero {
-      padding-top: 150px;
-    }
     .pillar-grid,
     .soon-grid {
       grid-template-columns: repeat(2, 1fr);
@@ -870,7 +970,6 @@ const icons = ['cr-bd2', 'cr-ca', 'cr-tuc', 'cr-mdl-cnr', 'cr-obc2-n', 'cr-drt-h
     }
   }
   @media (max-width: 860px) {
-    .hero-grid,
     .statement-grid,
     .care-grid,
     .made-grid,
@@ -878,8 +977,15 @@ const icons = ['cr-bd2', 'cr-ca', 'cr-tuc', 'cr-mdl-cnr', 'cr-obc2-n', 'cr-drt-h
     .resources-grid {
       grid-template-columns: 1fr;
     }
-    .hero-tag {
-      left: 12px;
+    .hero-inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .hero-still {
+      object-position: 30% 55%;
+    }
+    .hero-shade {
+      background: linear-gradient(0deg, rgba(20, 40, 48, 0.75) 0%, rgba(20, 40, 48, 0.35) 55%, rgba(20, 40, 48, 0.1) 100%);
     }
     .range-grid {
       grid-template-columns: repeat(2, 1fr);
