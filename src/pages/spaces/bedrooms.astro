@@ -1,0 +1,971 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { products } from '../../data/products';
+import { spaces, comingSoon } from '../../data/spaces';
+import { plasticColours, bookMeetingHref } from '../../data/site';
+
+const title = 'Mental health bedroom furniture: anti-ligature beds and storage | Cranium';
+const description =
+  'Anti-ligature beds, bedside lockers, wardrobes and desks for acute and residential mental health bedrooms. Seamless rotomoulded furniture designed to feel calm, safe and dignified.';
+
+const roomTypes = [
+  {
+    id: 'acute',
+    label: 'Acute and high-risk',
+    heading: 'For acute psychiatric wards',
+    body: 'Where risk is highest, every piece is one-piece rotomoulded LLDPE with no joins and no exposed fixings, and can be weighted or floor-anchored.',
+    image: '/images/rooms/bedroom-restranium.webp',
+    set: ['cr-bd2', 'cr-bd2-r', 'cr-2t', 'cr-st', 'cr-fd', 'luna'],
+  },
+  {
+    id: 'residential',
+    label: 'Residential and longer stay',
+    heading: 'For residential and longer-stay care',
+    body: 'For recovery-focused settings, the Natura Series adds nature-inspired texture, wider beds and more storage, built to the same safety specification.',
+    image: '/images/rooms/bedroom-natura-wide.webp',
+    set: ['cr-bd-nw', 'cr-obc2-n', 'cr-wrd-1', 'cr-wrd-2', 'cr-cup-6', 'cr-fd'],
+  },
+];
+
+const risks = [
+  {
+    risk: 'Ligature points',
+    answer: 'Rounded, seamless forms with no exposed rails, anchor points or protrusions on beds and storage.',
+  },
+  {
+    risk: 'Hidden items',
+    answer: 'Sealed construction removes the crevices and cavities that create concealment risks. Open shelving allows quick inspection.',
+  },
+  {
+    risk: 'Furniture used as a weapon',
+    answer: 'Beds and stools can be sand-filled for weight. Beds, wardrobes and desks can be anchored to the floor.',
+  },
+  {
+    risk: 'Cleaning and infection control',
+    answer: 'Non-porous, continuous shells that are designed to withstand institutional cleaning chemicals.',
+  },
+  {
+    risk: 'Tampering',
+    answer: 'Tamper-resistant fixings and access on storage, with no exposed hardware inside wardrobes.',
+  },
+  {
+    risk: 'An institutional feel',
+    answer: 'Natura textures, woodgrain accents and a calm colour palette so the room feels like a bedroom, not a cell.',
+  },
+];
+
+const palettes = [
+  { name: 'Forest calm', colours: ['PL-WA', 'PL-BG', 'PL-GW'], note: 'Walk Away green with Birch Grey and Gull Wing.' },
+  { name: 'Coastal', colours: ['PL-TB', 'PL-NO', 'PL-BG'], note: 'Torres Blue and Night Out with Birch Grey.' },
+  { name: 'Soft warmth', colours: ['PL-PM', 'PL-BG', 'PL-GR'], note: 'Peach Melba accents for younger people’s rooms.' },
+];
+const colourByCode = Object.fromEntries(plasticColours.map((c) => [c.code, c]));
+
+const bedroomSoon = comingSoon.filter((c) => c.spaces.includes('bedrooms'));
+const otherSpaces = spaces.filter((s) => s.slug !== 'bedrooms').slice(0, 3);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.craniumsa.co.za/' },
+      { '@type': 'ListItem', position: 2, name: 'Spaces', item: 'https://www.craniumsa.co.za/spaces/' },
+      { '@type': 'ListItem', position: 3, name: 'Patient bedrooms', item: 'https://www.craniumsa.co.za/spaces/bedrooms/' },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} image="/images/rooms/bedroom-natura-wide.webp" jsonLd={jsonLd}>
+  <!-- HERO -->
+  <section class="space-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a><span>/</span><a href="/spaces/">Spaces</a><span>/</span><span aria-current="page"
+          >Patient bedrooms</span
+        >
+      </nav>
+    </div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Spaces · Patient bedrooms</span>
+        <h1 class="lower">A room to rest, recover and feel at home.</h1>
+        <p class="lede">
+          A patient bedroom is where people spend most of their time, and often where they are alone. It has to be
+          safe without anyone feeling watched or contained. Cranium bedroom furniture is designed for both.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#room-plan">Request a room plan</a>
+          <a class="btn btn-ghost" href="#furniture">See the furniture</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img
+          src="/images/rooms/bedroom-natura-wide.webp"
+          alt="Natura Wide Bed in a bright residential bedroom with a window and artwork"
+          width="1059"
+          height="1241"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- AT A GLANCE -->
+  <section class="glance">
+    <div class="wrap glance-grid">
+      <div><strong>2</strong><span>bedroom types: acute and residential</span></div>
+      <div><strong>15</strong><span>bedroom products across three ranges</span></div>
+      <div><strong>12</strong><span>plastic colours, plus woodgrains and textiles</span></div>
+      <div><strong>1</strong><span>manufacturer, from design to quality control</span></div>
+    </div>
+  </section>
+
+  <!-- ROOM TYPES + FURNITURE -->
+  <section class="section" id="furniture">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">The recommended set</span>
+        <h2 class="lower">Choose the room you’re planning.</h2>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Bedroom type" data-tabs>
+        {
+          roomTypes.map((t, i) => (
+            <button
+              role="tab"
+              type="button"
+              id={`tab-${t.id}`}
+              aria-controls={`panel-${t.id}`}
+              aria-selected={i === 1 ? 'true' : 'false'}
+              tabindex={i === 1 ? 0 : -1}
+            >
+              {t.label}
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        roomTypes.map((t, i) => (
+          <div role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 1} class="panel">
+            <div class="panel-intro">
+              <img src={t.image} alt="" loading="lazy" />
+              <div>
+                <h3 class="lower">{t.heading}</h3>
+                <p>{t.body}</p>
+                <button class="link-arrow as-button" type="button" data-open-brochure>
+                  Download the bedroom pack <Icon name="download" size={16} />
+                </button>
+              </div>
+            </div>
+            <div class="product-grid">
+              {t.set.map((key) => {
+                const p = products[key];
+                return (
+                  <a class="product" href={`/products/${key}/`}>
+                    <div class="p-img">
+                      <img src={p.image} alt={p.name} loading="lazy" />
+                    </div>
+                    <div class="p-body">
+                      <span class="p-code">{p.code}</span>
+                      <h4>{p.name}</h4>
+                      <p>{p.summary}</p>
+                      <ul>
+                        {p.features.map((f) => (
+                          <li>{f}</li>
+                        ))}
+                      </ul>
+                      <span class="p-range">{p.range}</span>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- RISKS -->
+  <section class="section risks">
+    <div class="wrap risks-grid">
+      <div class="risks-head">
+        <span class="eyebrow">Designed around the risks</span>
+        <h2 class="lower">What we design out of the bedroom.</h2>
+        <p class="lede">
+          Every bedroom product starts with the hazards that room presents. Here is how the range responds to each.
+        </p>
+        <p class="note">
+          Data sheets and test reports will be published in the resource library as they are finalised. Ask our team for
+          the latest documentation for your specification.
+        </p>
+      </div>
+      <dl class="risk-list">
+        {
+          risks.map((r, i) => (
+            <div class="risk" data-reveal>
+              <dt>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                {r.risk}
+              </dt>
+              <dd>{r.answer}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section gallery-section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Inspiration</span>
+        <h2 class="lower">Bedrooms we’ve imagined.</h2>
+      </div>
+      <div class="gallery">
+        <img class="g1" src="/images/rooms/bedroom-wardrobe.webp" alt="Natura wardrobe with clothing rail beside a bed" loading="lazy" />
+        <img class="g2" src="/images/rooms/bedroom-natura-locker.webp" alt="Natura bedside locker next to a bed" loading="lazy" />
+        <img class="g3" src="/images/rooms/bedroom-desk.webp" alt="Floor-mounted desk and stool by a window" loading="lazy" />
+        <img class="g4" src="/images/rooms/bedroom-cupboard.webp" alt="Six-compartment cupboard in a patient bedroom" loading="lazy" />
+        <img class="g5" src="/images/rooms/bedroom-taper.webp" alt="Taper Mental Health Bed with Luna mattress" loading="lazy" />
+      </div>
+      <p class="caption">Images are product visualisations. Photography of completed installations will be added.</p>
+    </div>
+  </section>
+
+  <!-- COLOURS -->
+  <section class="section colours">
+    <div class="wrap colours-grid">
+      <div>
+        <span class="eyebrow">Colour and finish</span>
+        <h2 class="lower">Colours chosen for calm.</h2>
+        <p class="lede">
+          Our palette draws on natural tones and textures, chosen for the effect each colour has on mood and
+          stimulation, rather than on trend.
+        </p>
+        <a class="link-arrow" href="/resources/colours/">Explore all colours and finishes <Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="palettes">
+        {
+          palettes.map((p) => (
+            <div class="palette">
+              <div class="chips">
+                {p.colours.map((code) => (
+                  <span style={`--c:${colourByCode[code].hex}`} title={`${colourByCode[code].name} (${code})`} />
+                ))}
+              </div>
+              <div>
+                <h4>{p.name}</h4>
+                <p>{p.note}</p>
+              </div>
+            </div>
+          ))
+        }
+        <div class="palette configurator">
+          <span class="flag">Coming in a later phase</span>
+          <div>
+            <h4>Room configurator</h4>
+            <p>Try colours and layouts on a bedroom in your browser, then send the result to our team.</p>
+          </div>
+        </div>
+        <p class="caption">On-screen colours are indicative. Physical swatches are available on request.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMING SOON -->
+  <section class="section soon">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Coming soon for bedrooms</span>
+        <h2 class="lower">In development.</h2>
+      </div>
+      <div class="soon-grid">
+        {
+          bedroomSoon.map((c) => (
+            <article class="soon-card">
+              <img src={c.image} alt="" loading="lazy" />
+              <div>
+                <span class="soon-badge">In development</span>
+                <h3>{c.name}</h3>
+                <p>{c.note}</p>
+                <a class="link-arrow" href="/products/coming-soon/">
+                  Register interest <Icon name="arrow" size={16} />
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOM PLAN FORM -->
+  <section class="section plan" id="room-plan">
+    <div class="wrap plan-grid">
+      <div>
+        <span class="eyebrow">Request a room plan</span>
+        <h2 class="lower">Planning bedrooms for a new unit or refurbishment?</h2>
+        <p class="lede">
+          Tell us about the project and our team will come back with a recommended bedroom set, colours and a quotation.
+        </p>
+        <ul class="plan-points">
+          <li><Icon name="check" size={18} /> A recommended set for your acuity level</li>
+          <li><Icon name="check" size={18} /> Colour and finish options</li>
+          <li><Icon name="check" size={18} /> Data sheets for your specification</li>
+        </ul>
+        <a class="link-arrow light" href={bookMeetingHref}>Prefer to talk? Book a meeting <Icon name="arrow" size={16} /></a>
+      </div>
+      <form class="plan-form" data-plan-form>
+        <div class="row">
+          <label>Name<input name="name" autocomplete="name" required /></label>
+          <label>Work email<input name="email" type="email" autocomplete="email" required /></label>
+        </div>
+        <div class="row">
+          <label>Organisation<input name="organisation" autocomplete="organization" /></label>
+          <label>Country<input name="country" autocomplete="country-name" /></label>
+        </div>
+        <div class="row">
+          <label
+            >Facility type
+            <select name="facility">
+              <option value="">Select</option>
+              <option>Acute psychiatric</option>
+              <option>Residential or long-stay mental health</option>
+              <option>Child and adolescent</option>
+              <option>Addiction and rehabilitation</option>
+              <option>Correctional</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>Number of bedrooms<input name="rooms" inputmode="numeric" /></label>
+        </div>
+        <label
+          >Timeline
+          <select name="timeline">
+            <option value="">Select</option>
+            <option>Within 3 months</option>
+            <option>3 to 6 months</option>
+            <option>6 to 12 months</option>
+            <option>Still planning</option>
+          </select>
+        </label>
+        <label>Anything else we should know?<textarea name="message" rows="3"></textarea></label>
+        <label class="check"
+          ><input type="checkbox" required /><span
+            >I agree that Cranium may contact me about this request, in line with the <a href="/privacy/">privacy notice</a>.</span
+          ></label
+        >
+        <button class="btn btn-primary" type="submit">Send request</button>
+        <p class="thanks" data-plan-thanks hidden>
+          Thank you. This is a design preview, so nothing was sent. In the live site this goes to the sales team.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- OTHER SPACES -->
+  <section class="section more">
+    <div class="wrap">
+      <div class="section-head split">
+        <h2 class="lower">Explore other spaces.</h2>
+        <a class="btn btn-ghost" href="/spaces/">All spaces</a>
+      </div>
+      <div class="more-grid">
+        {
+          otherSpaces.map((s) => (
+            <a class="more-card" href={`/spaces/${s.slug}/`}>
+              <img src={s.image} alt="" loading="lazy" />
+              <h3>{s.name}</h3>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Accessible tabs
+  const tablist = document.querySelector('[data-tabs]');
+  const tabs = Array.from(tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+  const select = (tab: HTMLButtonElement) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls')!);
+      if (panel) panel.hidden = !on;
+    });
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus();
+        select(next);
+      }
+    });
+  });
+
+  // Prototype form: show a thank-you message only.
+  const form = document.querySelector<HTMLFormElement>('[data-plan-form]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    document.querySelector<HTMLElement>('[data-plan-thanks]')!.hidden = false;
+  });
+</script>
+
+<style>
+  .space-hero {
+    padding-top: 1.2rem;
+    padding-bottom: clamp(48px, 6vw, 90px);
+  }
+  .crumbs {
+    display: flex;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--teal);
+    text-decoration: underline;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+  }
+  .hero-copy h1 {
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+  .hero-media img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 4.4;
+    object-fit: cover;
+    border-radius: 220px 220px var(--radius-lg) var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+
+  .glance {
+    background: var(--mint);
+    padding-block: 2.4rem;
+  }
+  .glance-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+  .glance-grid div {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--teal-deep);
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .glance strong {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .section-head {
+    margin-bottom: clamp(32px, 4vw, 52px);
+  }
+  .section-head.split {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .section-head h2 {
+    margin: 0;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: inline-flex;
+    gap: 0.3rem;
+    padding: 0.35rem;
+    background: var(--stone);
+    border-radius: 999px;
+    margin-bottom: 2.4rem;
+    flex-wrap: wrap;
+  }
+  .tabs button {
+    font: inherit;
+    font-weight: 400;
+    padding: 0.8em 1.5em;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tabs button[aria-selected='true'] {
+    background: var(--white);
+    color: var(--teal);
+    box-shadow: 0 4px 14px -8px rgba(35, 66, 78, 0.4);
+  }
+  .panel-intro {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 2.4rem;
+    align-items: center;
+    margin-bottom: 2.4rem;
+  }
+  .panel-intro img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  .panel-intro h3 {
+    font-size: clamp(1.6rem, 2.4vw, 2rem);
+    font-weight: 500;
+  }
+  .panel-intro p {
+    color: var(--muted);
+    max-width: 38em;
+  }
+  .as-button {
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    font: inherit;
+    font-weight: 400;
+    cursor: pointer;
+    padding: 0 0 2px;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+  .product {
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .product:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+  .p-img {
+    background: linear-gradient(180deg, #f3f1ec, #e9e5dd);
+    height: 250px;
+    padding: 1.6rem;
+  }
+  .p-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  .p-body {
+    padding: 1.5rem 1.6rem 1.7rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .p-code {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--teal);
+    opacity: 0.75;
+  }
+  .p-body h4 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0.25rem 0 0.5rem;
+  }
+  .p-body p {
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  .p-body ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .p-body li {
+    font-size: 0.76rem;
+    padding: 0.35em 0.8em;
+    border-radius: 999px;
+    background: var(--mint-soft);
+    color: var(--teal-deep);
+  }
+  .p-range {
+    margin-top: auto;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* Risks */
+  .risks {
+    background: var(--teal);
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .risks h2 {
+    color: var(--white);
+  }
+  .risks .eyebrow {
+    color: var(--mint);
+  }
+  .risks .lede {
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .risks-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(40px, 6vw, 100px);
+  }
+  .risks-head {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+  }
+  .note {
+    font-size: 0.88rem;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.08);
+    border-left: 3px solid var(--mint);
+  }
+  .risk-list {
+    margin: 0;
+    display: grid;
+    gap: 0.8rem;
+  }
+  .risk {
+    padding: 1.5rem 1.8rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .risk dt {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+  .risk dt span {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--mint);
+  }
+  .risk dd {
+    margin: 0;
+    padding-left: 2.2rem;
+  }
+
+  /* Gallery */
+  .gallery {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    grid-template-rows: 280px 280px;
+    gap: 1rem;
+  }
+  .gallery img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  .g1 {
+    grid-row: span 2;
+  }
+  .caption {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 1rem;
+  }
+
+  /* Colours */
+  .colours {
+    background: var(--stone);
+  }
+  .colours-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(40px, 6vw, 100px);
+    align-items: center;
+  }
+  .colours .lede {
+    margin-bottom: 1.6rem;
+  }
+  .palettes {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .palette {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.5rem;
+  }
+  .palette h4 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 0.15rem;
+  }
+  .palette p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .chips {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .chips span {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--c);
+    border: 3px solid var(--white);
+    margin-left: -12px;
+    box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.12);
+  }
+  .chips span:first-child {
+    margin-left: 0;
+  }
+  .configurator {
+    background: transparent;
+    border: 1.5px dashed rgba(54, 93, 109, 0.35);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+
+  /* Coming soon */
+  .soon-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+  .soon-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .soon-card img {
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    object-fit: cover;
+  }
+  .soon-card > div {
+    padding: 1.4rem 1.6rem 1.7rem;
+  }
+  .soon-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 500;
+    padding: 0.3em 0.8em;
+    border-radius: 999px;
+    background: var(--mint-soft);
+    color: var(--teal);
+    margin-bottom: 0.8rem;
+  }
+  .soon-card p {
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+
+  /* Plan form */
+  .plan {
+    background: var(--teal-deep);
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .plan h2 {
+    color: var(--white);
+  }
+  .plan .eyebrow {
+    color: var(--mint);
+  }
+  .plan .lede {
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .plan-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(40px, 6vw, 100px);
+    align-items: start;
+  }
+  .plan-points {
+    list-style: none;
+    padding: 0;
+    margin: 1.6rem 0 2rem;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .plan-points li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+  }
+  .plan-points :global(svg) {
+    color: var(--mint);
+  }
+  .link-arrow.light {
+    color: var(--mint);
+    border-color: rgba(189, 219, 201, 0.4);
+  }
+  .plan-form {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: var(--radius-lg);
+    padding: clamp(24px, 3.5vw, 44px);
+    display: grid;
+    gap: 0.9rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+  }
+  .plan-form label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .plan-grid > *,
+  .row > * {
+    min-width: 0;
+  }
+  .plan-form input:not([type='checkbox']),
+  .plan-form select,
+  .plan-form textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 0.98rem;
+    color: var(--ink);
+    padding: 0.75em 0.9em;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--white);
+  }
+  .plan-form .check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.8rem;
+    font-weight: 300;
+  }
+  .plan-form .check input {
+    margin-top: 0.25rem;
+    accent-color: var(--teal);
+  }
+  .plan-form .btn {
+    justify-content: center;
+  }
+  .thanks {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--teal);
+  }
+
+  /* More spaces */
+  .more-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+  .more-card {
+    text-decoration: none;
+  }
+  .more-card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+    margin-bottom: 0.9rem;
+  }
+
+  @media (max-width: 1080px) {
+    .product-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .glance-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 860px) {
+    .hero-grid,
+    .risks-grid,
+    .colours-grid,
+    .plan-grid {
+      grid-template-columns: 1fr;
+    }
+    .risks-head {
+      position: static;
+    }
+    .panel-intro {
+      grid-template-columns: 1fr;
+    }
+    .soon-grid,
+    .more-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .gallery {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, 220px);
+    }
+    .g1 {
+      grid-row: auto;
+      grid-column: span 2;
+    }
+  }
+  @media (max-width: 560px) {
+    .product-grid,
+    .soon-grid,
+    .more-grid,
+    .row,
+    .glance-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
