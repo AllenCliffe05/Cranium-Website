@@ -1,0 +1,99 @@
+---
+// Standard intro band for inner pages, with breadcrumbs.
+interface Props {
+  eyebrow: string;
+  title: string;
+  lede?: string;
+  crumbs?: { label: string; href?: string }[];
+  image?: string;
+  imageAlt?: string;
+}
+const { eyebrow, title, lede, crumbs = [], image, imageAlt = '' } = Astro.props;
+---
+
+<section class:list={['page-hero', { 'has-image': !!image, 'has-aside': !image && Astro.slots.has('aside') }]}>
+  <div class="wrap">
+    {
+      crumbs.length > 0 && (
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          {crumbs.map((c) => (
+            <>
+              <span>/</span>
+              {c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+            </>
+          ))}
+        </nav>
+      )
+    }
+    <div class="grid">
+      <div class="copy">
+        <span class="eyebrow">{eyebrow}</span>
+        <h1 class="lower">{title}</h1>
+        {lede && <p class="lede">{lede}</p>}
+        <div class="actions"><slot name="actions" /></div>
+      </div>
+      {image && <img src={image} alt={imageAlt} />}
+      <slot name="aside" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-block: 1.2rem clamp(48px, 6vw, 88px);
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--teal);
+    text-decoration: underline;
+  }
+  .grid {
+    display: grid;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+  }
+  .has-image .grid {
+    grid-template-columns: 1.05fr 1fr;
+  }
+  .has-aside .grid {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: end;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    max-width: 16em;
+  }
+  .actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 1.8rem;
+  }
+  .actions:empty {
+    display: none;
+  }
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3.4;
+    object-fit: cover;
+    border-radius: 200px 200px var(--radius-lg) var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 860px) {
+    .has-aside .grid,
+    .has-image .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

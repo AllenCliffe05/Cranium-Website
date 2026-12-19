@@ -1,15 +1,22 @@
 ---
-// Main menu: the categories always show as a row of links along the top.
-// There is no drop-down or hamburger menu. On narrower screens the row moves
-// under the logo and scrolls sideways if needed.
+// Main menu. The categories always show as a row of links along the top (no hamburger).
+// Spaces, Products, Resources and About also open a large panel underneath, in the style of
+// a "mega menu": on hover with a mouse, or with the small arrow button on touch and keyboard.
+// On narrower screens the row moves under the logo and scrolls sideways if needed.
 import Logo from './Logo.astro';
-import { nav, bookMeetingHref } from '../data/site';
+import Icon from './Icon.astro';
+import { nav, bookMeetingHref, sectors } from '../data/site';
+import { categories, ranges, productsInCategory } from '../data/products';
+import { spaces, comingSoon } from '../data/spaces';
 
 interface Props {
   overlay?: boolean;
 }
 const { overlay = false } = Astro.props;
 const path = Astro.url.pathname;
+const panels = new Set(['/spaces/', '/products/', '/resources/', '/about/']);
+const isCurrent = (href: string) => (path.startsWith(href) ? 'page' : undefined);
+const soon = comingSoon[0];
 ---
 
 <header class:list={['site-header', { overlay }]} data-header>
@@ -21,11 +28,17 @@ const path = Astro.url.pathname;
     <nav class="primary" aria-label="Main">
       <ul>
         {
-          nav.map((item) => (
-            <li>
-              <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>
+          nav.map((item, i) => (
+            <li class:list={{ 'has-panel': panels.has(item.href) }} data-menu-item={panels.has(item.href) ? i : undefined}>
+              <a href={item.href} aria-current={isCurrent(item.href)}>
                 {item.label}
               </a>
+              {panels.has(item.href) && (
+                <button class="chev" type="button" aria-expanded="false" aria-controls={`panel-${i}`} data-menu-toggle={i}>
+                  <span class="sr">Show {item.label} menu</span>
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              )}
             </li>
           ))
         }
@@ -34,13 +47,188 @@ const path = Astro.url.pathname;
 
     <a class="btn btn-primary book" href={bookMeetingHref}>Book a meeting</a>
   </div>
+
+  <!-- PANELS -->
+  <div class="panels" data-panels>
+    <!-- Spaces -->
+    <div class="panel" id="panel-0" data-panel="0" hidden>
+      <div class="wrap panel-grid spaces-panel">
+        <div class="tiles">
+          {
+            spaces.map((s) => (
+              <a class="tile" href={`/spaces/${s.slug}/`}>
+                <img src={s.image} alt="" loading="lazy" />
+                <span>{s.name}</span>
+              </a>
+            ))
+          }
+        </div>
+        <div class="col">
+          <h3>By sector</h3>
+          <ul>
+            {sectors.map((s) => <li><a href={`/sectors/${s.slug}/`}>{s.name}</a></li>)}
+          </ul>
+          <a class="more" href="/spaces/">All spaces <Icon name="arrow" size={14} /></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products -->
+    <div class="panel" id="panel-1" data-panel="1" hidden>
+      <div class="wrap panel-grid products-panel">
+        <div class="col">
+          <h3>Categories</h3>
+          <ul>
+            {
+              categories.map((c) => (
+                <li>
+                  <a href={`/products/?category=${c.slug}`}>
+                    {c.name} <small>{productsInCategory(c.slug).length}</small>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="more" href="/products/">All products <Icon name="arrow" size={14} /></a>
+        </div>
+        <div class="col">
+          <h3>Ranges</h3>
+          <ul>
+            {ranges.map((r) => <li><a href={`/products/${r.slug}/`}>{r.name}</a></li>)}
+          </ul>
+          <a class="more" href="/products/ranges/">Compare ranges <Icon name="arrow" size={14} /></a>
+        </div>
+        <a class="feature" href="/products/coming-soon/">
+          <img src={soon.image} alt="" loading="lazy" />
+          <span class="feature-copy">
+            <span class="pill">Coming soon</span>
+            <strong>New in the studio</strong>
+            <span>{comingSoon.length} products in development. Register your interest.</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Resources -->
+    <div class="panel" id="panel-2" data-panel="2" hidden>
+      <div class="wrap panel-grid resources-panel">
+        <div class="col">
+          <h3>Downloads</h3>
+          <ul>
+            <li><a href="/resources/#catalogue">Product catalogue</a></li>
+            <li><a href="/resources/colours/">Colour and finish guide</a></li>
+            <li><a href="/resources/#data-sheets">Data sheets</a></li>
+            <li><a href="/resources/#bim">BIM and CAD files</a></li>
+            <li><a href="/resources/#test-reports">Test reports</a></li>
+            <li><a href="/resources/#care">Installation and care guides</a></li>
+          </ul>
+        </div>
+        <div class="col">
+          <h3>Learn</h3>
+          <ul>
+            <li><a href="/insights/">Insights</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/resources/#faq">Specifier questions</a></li>
+          </ul>
+          <a class="more" href="/resources/">Resource library <Icon name="arrow" size={14} /></a>
+        </div>
+        <div class="feature plain">
+          <span class="feature-copy">
+            <strong>The 2026 catalogue</strong>
+            <span>Every range, with dimensions and colour options, sent to your inbox.</span>
+            <button class="btn btn-primary" type="button" data-open-brochure>Get the catalogue</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="panel" id="panel-3" data-panel="3" hidden>
+      <div class="wrap panel-grid about-panel">
+        <div class="col">
+          <h3>Cranium</h3>
+          <ul>
+            <li><a href="/about/">Our story</a></li>
+            <li><a href="/about/#philosophy">Design philosophy</a></li>
+            <li><a href="/about/#made">How we make</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/partner/">Partner with us</a></li>
+          </ul>
+        </div>
+        <a class="feature" href="/about/#made">
+          <img src="/images/rooms/bedroom-natura-locker.webp" alt="" loading="lazy" />
+          <span class="feature-copy">
+            <strong>Designed and made in South Africa</strong>
+            <span>From concept to rotomoulding, upholstery and quality control.</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="scrim" data-scrim hidden></div>
 </header>
 
 <script>
-  const header = document.querySelector<HTMLElement>('[data-header]');
-  const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 24);
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24);
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+
+  const items = Array.from(header.querySelectorAll<HTMLElement>('[data-menu-item]'));
+  const scrim = header.querySelector<HTMLElement>('[data-scrim]')!;
+  let open: string | null = null;
+  let closeTimer: number | undefined;
+
+  const set = (id: string | null) => {
+    window.clearTimeout(closeTimer);
+    if (open === id) return;
+    open = id;
+    header.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== id));
+    header.querySelectorAll<HTMLButtonElement>('[data-menu-toggle]').forEach((b) =>
+      b.setAttribute('aria-expanded', String(b.dataset.menuToggle === id)),
+    );
+    items.forEach((li) => li.classList.toggle('open', li.dataset.menuItem === id));
+    scrim.hidden = id === null;
+    header.classList.toggle('menu-open', id !== null);
+  };
+  const closeSoon = () => {
+    window.clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => set(null), 160);
+  };
+
+  const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let openTimer: number | undefined;
+  items.forEach((li) => {
+    const id = li.dataset.menuItem!;
+    li.addEventListener('mouseenter', () => {
+      if (!mouse.matches) return;
+      window.clearTimeout(closeTimer);
+      window.clearTimeout(openTimer);
+      // A short pause stops panels flashing open as the pointer passes over the row.
+      openTimer = window.setTimeout(() => set(id), open ? 0 : 90);
+    });
+    li.addEventListener('mouseleave', () => {
+      window.clearTimeout(openTimer);
+      if (mouse.matches) closeSoon();
+    });
+    li.querySelector('[data-menu-toggle]')!.addEventListener('click', () => set(open === id ? null : id));
+  });
+  header.querySelector('[data-panels]')!.addEventListener('mouseenter', () => window.clearTimeout(closeTimer));
+  header.querySelector('[data-panels]')!.addEventListener('mouseleave', () => mouse.matches && closeSoon());
+  scrim.addEventListener('click', () => set(null));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && open !== null) {
+      const btn = header.querySelector<HTMLButtonElement>(`[data-menu-toggle="${open}"]`);
+      set(null);
+      btn?.focus();
+    }
+  });
+  // Close when keyboard focus leaves the header.
+  header.addEventListener('focusout', (e) => {
+    if (!header.contains(e.relatedTarget as Node)) set(null);
+  });
+  // A panel button that opens the brochure should close the menu.
+  header.querySelectorAll('[data-open-brochure]').forEach((b) => b.addEventListener('click', () => set(null)));
 </script>
 
 <style>
@@ -59,10 +247,20 @@ const path = Astro.url.pathname;
     position: fixed;
     inset: 0 0 auto 0;
   }
-  .site-header.scrolled {
+  .site-header.scrolled,
+  .site-header.menu-open {
     box-shadow: 0 1px 0 var(--line);
+    background: var(--paper);
+  }
+  /* Keep the bar itself clear of the page scrim while a panel is open. */
+  .menu-open .bar {
+    background: var(--paper);
+    box-shadow: 0 0 0 100vmax var(--paper);
+    clip-path: inset(0 -100vmax);
   }
   .bar {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: auto 1fr auto;
     grid-template-areas: 'brand nav book';
@@ -87,6 +285,11 @@ const path = Astro.url.pathname;
     margin: 0;
     padding: 0;
   }
+  .primary li {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
   .primary a {
     display: inline-block;
     white-space: nowrap;
@@ -98,9 +301,41 @@ const path = Astro.url.pathname;
     border-bottom: 1.5px solid transparent;
   }
   .primary a:hover,
+  .primary li.open > a,
   .primary a[aria-current='page'] {
     border-color: var(--teal);
     color: var(--teal);
+  }
+  .chev {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .chev:hover,
+  .chev[aria-expanded='true'] {
+    color: var(--teal);
+    background: var(--mint-soft);
+  }
+  .chev svg {
+    transition: transform 0.2s ease;
+  }
+  .chev[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   .book {
     grid-area: book;
@@ -108,6 +343,167 @@ const path = Astro.url.pathname;
     padding: 0.75em 1.3em;
     font-size: 0.92rem;
     white-space: nowrap;
+  }
+
+  /* Panels: full width under the bar. */
+  .panels {
+    position: absolute;
+    inset: 100% 0 auto 0;
+    z-index: 2;
+  }
+  .panel {
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 24px 40px -24px rgba(35, 66, 78, 0.25);
+    padding-block: 2.2rem 2.6rem;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    animation: drop 0.22s ease;
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel {
+      animation: none;
+    }
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: rgba(35, 66, 78, 0.18);
+  }
+  .panel-grid {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    color: var(--ink);
+  }
+  .spaces-panel {
+    grid-template-columns: 1fr 280px;
+  }
+  .products-panel,
+  .resources-panel {
+    grid-template-columns: 1fr 1fr 1.3fr;
+  }
+  .about-panel {
+    grid-template-columns: 1fr 2fr;
+  }
+  .col h3 {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.9rem;
+  }
+  .col ul {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .col li a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.32rem 0;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 1rem;
+  }
+  .col li a:hover {
+    color: var(--teal);
+  }
+  .col small {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--teal);
+    font-weight: 500;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+  .tile {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.92rem;
+  }
+  .tile img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+    transition: opacity 0.2s ease;
+  }
+  .tile:hover img {
+    opacity: 0.85;
+  }
+  .tile:hover span {
+    color: var(--teal);
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--white);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .feature img {
+    width: 100%;
+    height: 100%;
+    min-height: 190px;
+    object-fit: cover;
+  }
+  .feature-copy {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.1rem 1.3rem 1.3rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+    align-content: start;
+  }
+  .feature-copy strong {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--teal);
+  }
+  .feature.plain {
+    background: var(--mint-soft);
+  }
+  .feature.plain .btn {
+    justify-self: start;
+    margin-top: 0.8rem;
+  }
+  .pill {
+    justify-self: start;
+    padding: 0.2em 0.7em;
+    border-radius: 99px;
+    background: var(--mint);
+    color: var(--teal-deep);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   /* Narrower screens: categories move to their own row under the logo. */
@@ -135,17 +531,60 @@ const path = Astro.url.pathname;
     }
     .primary ul {
       justify-content: space-between;
-      gap: 1.4rem;
+      gap: 1.1rem;
       padding-block: 0.35rem;
       min-width: max-content;
     }
     .primary a {
       font-size: 0.9rem;
     }
+    .spaces-panel,
+    .products-panel,
+    .resources-panel,
+    .about-panel {
+      grid-template-columns: 1fr 1fr;
+    }
+    .spaces-panel .tiles {
+      grid-column: 1 / -1;
+    }
+    .feature {
+      grid-column: 1 / -1;
+      grid-template-columns: 200px 1fr;
+      grid-template-rows: auto;
+    }
+    .feature img {
+      height: 100%;
+      min-height: 140px;
+    }
+    .feature.plain {
+      grid-template-columns: 1fr;
+    }
   }
   @media (max-width: 760px) {
     .primary ul {
       justify-content: flex-start;
+    }
+    .tiles {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8rem;
+    }
+    .panel {
+      padding-block: 1.4rem 1.8rem;
+    }
+  }
+  @media (max-width: 520px) {
+    .spaces-panel,
+    .products-panel,
+    .resources-panel,
+    .about-panel {
+      grid-template-columns: 1fr;
+    }
+    .feature {
+      grid-template-columns: 1fr;
+    }
+    .feature img {
+      height: 140px;
+      min-height: 0;
     }
   }
   @media (max-width: 420px) {

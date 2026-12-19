@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+// Planned articles, chosen for the questions specifiers search for. Each needs to be written
+// and checked before publishing. See the SEO plan in the roadmap.
+const articles = [
+  { topic: 'Safety', title: 'What makes furniture anti-ligature? A guide for specifiers', image: '/images/rooms/bedroom-taper.webp' },
+  { topic: 'Design', title: 'Colour in mental health environments: choosing a calming palette', image: '/images/rooms/lounge-artwork.webp' },
+  { topic: 'Spaces', title: 'Planning a sensory and de-escalation room', image: '/images/rooms/sensory-calmadillo.webp' },
+  { topic: 'Materials', title: 'Rotomoulded LLDPE: why one-piece construction matters', image: '/images/rooms/lounge-taper.webp' },
+  { topic: 'Spaces', title: 'Designing a patient bedroom that feels like home', image: '/images/rooms/bedroom-luna.webp' },
+  { topic: 'Procurement', title: 'Writing a tender specification for behavioural health furniture', image: '/images/rooms/dining-helix.webp' },
+];
+---
+
+<BaseLayout
+  title="Insights: designing safe, healing mental health environments | Cranium"
+  description="Guides for architects, clinicians and facility managers on anti-ligature furniture, colour, materials and room planning in mental health and secure care."
+>
+  <PageHero
+    eyebrow="Insights"
+    title="Ideas for safer, calmer care environments."
+    lede="Practical guides for architects, clinicians, estates teams and buyers, from ligature risk to colour and room planning."
+    crumbs={[{ label: 'Insights' }]}
+  />
+
+  <section class="section-tight">
+    <div class="wrap">
+      <p class="note">Planned articles. Titles are proposals based on what specifiers search for; each will be written and reviewed before it is published.</p>
+      <div class="cards grid">
+        {
+          articles.map((a) => (
+            <article class="card" data-reveal>
+              <div class="card-img">
+                <img src={a.image} alt="" loading="lazy" />
+              </div>
+              <small class="topic">{a.topic}</small>
+              <h3>{a.title}</h3>
+              <span class="flag">Article to be written</span>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .section-tight {
+    padding-bottom: var(--section);
+  }
+  .grid {
+    margin-top: 2rem;
+  }
+  .topic {
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .card .flag {
+    align-self: flex-start;
+  }
+</style>

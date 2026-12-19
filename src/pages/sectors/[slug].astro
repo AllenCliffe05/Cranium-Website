@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { sectors } from '../../data/site';
+import { spaceBySlug } from '../../data/spaces';
+import { products } from '../../data/products';
+
+export function getStaticPaths() {
+  return sectors.map((s) => ({ params: { slug: s.slug }, props: { sector: s } }));
+}
+const { sector } = Astro.props;
+const sectorSpaces = sector.spaces.map((s) => spaceBySlug[s as keyof typeof spaceBySlug]).filter(Boolean);
+const picks = sector.products.map((s) => products[s]).filter(Boolean);
+const others = sectors.filter((s) => s.slug !== sector.slug);
+---
+
+<BaseLayout
+  title={`${sector.name}: anti-ligature furniture | Cranium`}
+  description={sector.intro}
+>
+  <PageHero
+    eyebrow="Sectors"
+    title={sector.name}
+    lede={sector.intro}
+    crumbs={[{ label: 'Spaces', href: '/spaces/' }, { label: sector.name }]}
+  />
+
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Key spaces</span>
+        <h2 class="lower">The rooms that matter most.</h2>
+      </div>
+      <div class="cards">
+        {
+          sectorSpaces.map((s) => (
+            <a class="card" href={`/spaces/${s.slug}/`} data-reveal>
+              <div class="card-img">
+                <img src={s.image} alt="" loading="lazy" />
+              </div>
+              <h3>{s.name}</h3>
+              <p>{s.short}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Often specified</span>
+        <h2 class="lower">Where most projects start.</h2>
+      </div>
+      <div class="products">
+        {picks.map((p) => <ProductCard product={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split-2">
+      <div>
+        <span class="flag">Content needed: sector case study</span>
+        <h2 class="lower">A project in this sector.</h2>
+        <p>
+          A short case study from a {sector.name.toLowerCase()} client goes here, published with their permission: the
+          brief, the rooms, the products used and what changed.
+        </p>
+      </div>
+      <div>
+        <h3 class="others-title">Other sectors</h3>
+        <ul class="others">
+          {
+            others.map((s) => (
+              <li>
+                <a href={`/sectors/${s.slug}/`}>
+                  {s.name} <Icon name="arrow" size={16} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .section-tight {
+    padding-bottom: var(--section);
+  }
+  .products {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+  .tint :global(.product) {
+    background: var(--paper);
+  }
+  .others-title {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+  }
+  .others {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .others a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .others a:hover {
+    color: var(--teal);
+  }
+  @media (max-width: 900px) {
+    .products {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .products {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

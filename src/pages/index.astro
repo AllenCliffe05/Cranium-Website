@@ -1,13 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import { site, pillars, sectors, ranges, resources, plasticColours, bookMeetingHref } from '../data/site';
+import { site, pillars, sectors, plasticColours, bookMeetingHref } from '../data/site';
+import { categories, products, productsInCategory } from '../data/products';
+import ProductCard from '../components/ProductCard.astro';
 import { spaces, comingSoon } from '../data/spaces';
 
 const title = 'Anti-ligature furniture for mental health spaces | Cranium Healing Spaces';
 const description =
   'Cranium designs and manufactures safe, durable anti-ligature furniture for mental health, behavioural health and secure care environments, made to feel like care, not containment.';
-const [featuredSpace, ...otherSpaces] = spaces;
+const [featuredSpace, ...otherSpaces] = spaces.slice(0, 5);
+const icons = ['cr-bd2', 'cr-ca', 'cr-tuc', 'cr-mdl-cnr', 'cr-obc2-n', 'cr-drt-h', 'securasack', 'cr-wrd-2']
+  .map((s) => products[s])
+  .filter(Boolean);
 ---
 
 <BaseLayout title={title} description={description} overlayHeader>
@@ -161,28 +166,42 @@ const [featuredSpace, ...otherSpaces] = spaces;
     </div>
   </section>
 
-  <!-- RANGES -->
-  <section class="section ranges">
+  <!-- SHOP BY CATEGORY -->
+  <section class="section cats">
     <div class="wrap">
       <div class="section-head split" data-reveal>
         <div>
-          <span class="eyebrow">Products</span>
-          <h2 class="lower">Eight ranges. One complete specification.</h2>
+          <span class="eyebrow">Browse by category</span>
+          <h2 class="lower">Find the piece you need.</h2>
         </div>
         <a class="btn btn-ghost" href="/products/">View all products</a>
       </div>
-      <div class="range-grid">
+      <div class="cat-grid">
         {
-          ranges.map((r) => (
-            <a class="range-card" href={`/products/${r.slug}/`} data-reveal>
-              <div class="range-img">
-                <img src={r.image} alt="" loading="lazy" />
-              </div>
-              <h3 class="lower">{r.name}</h3>
-              <p>{r.summary}</p>
+          categories.map((c) => (
+            <a class="cat-tile" href={`/products/?category=${c.slug}`} data-reveal>
+              <span class="cat-img"><img src={c.image} alt="" loading="lazy" /></span>
+              <span class="cat-name">{c.name}</span>
+              <small>{productsInCategory(c.slug).length} products</small>
             </a>
           ))
         }
+      </div>
+    </div>
+  </section>
+
+  <!-- ICONS -->
+  <section class="section icons">
+    <div class="wrap">
+      <div class="section-head split" data-reveal>
+        <div>
+          <span class="eyebrow">Cranium icons</span>
+          <h2 class="lower">The pieces facilities specify most.</h2>
+        </div>
+        <p class="lede">Proven across psychiatric wards, residential units and secure care.</p>
+      </div>
+      <div class="icon-grid">
+        {icons.map((p) => <ProductCard product={p} />)}
       </div>
     </div>
   </section>
@@ -216,7 +235,7 @@ const [featuredSpace, ...otherSpaces] = spaces;
         <span class="eyebrow">Who we work with</span>
         <h2 class="lower">Built for the places that need it most.</h2>
         <ul class="sector-list">
-          {sectors.map((s) => <li><Icon name="check" size={18} />{s}</li>)}
+          {sectors.map((s) => <li><a href={`/sectors/${s.slug}/`}><Icon name="check" size={18} />{s.name}<Icon name="arrow" size={16} /></a></li>)}
         </ul>
       </div>
       <article class="story" data-reveal>
@@ -261,38 +280,6 @@ const [featuredSpace, ...otherSpaces] = spaces;
       <div class="center" data-reveal>
         <a class="btn btn-ghost" href="/products/coming-soon/">See everything coming soon</a>
       </div>
-    </div>
-  </section>
-
-  <!-- RESOURCES -->
-  <section class="section resources">
-    <div class="wrap resources-grid">
-      <div data-reveal>
-        <span class="eyebrow">Resources</span>
-        <h2 class="lower">Everything you need to specify.</h2>
-        <p class="lede">Catalogue, colour guide, data sheets, BIM files and test reports, in one library.</p>
-        <button class="btn btn-primary" type="button" data-open-brochure>
-          <Icon name="download" size={18} /> Get the catalogue
-        </button>
-      </div>
-      <ul class="resource-list" data-reveal>
-        {
-          resources.map((r) => (
-            <li>
-              <span class="r-icon">
-                <Icon name="download" size={20} />
-              </span>
-              <span class="r-title">
-                {r.title}
-                <small>{r.type}</small>
-              </span>
-              <span class:list={['r-status', r.status]}>
-                {r.status === 'available' ? 'Download' : r.status === 'on-request' ? 'Request' : 'In preparation'}
-              </span>
-            </li>
-          ))
-        }
-      </ul>
     </div>
   </section>
 
@@ -602,7 +589,7 @@ const [featuredSpace, ...otherSpaces] = spaces;
   }
   .range-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 2.4rem 1.4rem;
   }
   .range-card {
@@ -918,5 +905,73 @@ const [featuredSpace, ...otherSpaces] = spaces;
     .hero-tag {
       display: none;
     }
+  }
+  /* CATEGORIES */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+  .cat-tile {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.2rem 1.2rem 1.4rem;
+    background: var(--white);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--ink);
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  .cat-tile:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+  .cat-img {
+    display: block;
+    height: 170px;
+    margin-bottom: 0.8rem;
+  }
+  .cat-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .cat-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--teal);
+  }
+  .cat-tile small {
+    color: var(--muted);
+  }
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.4rem;
+  }
+  .sector-list a {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+  .sector-list a :global(svg:last-child) {
+    margin-left: auto;
+    opacity: 0.4;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .sector-list a:hover :global(svg:last-child) {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+  @media (max-width: 1000px) {
+    .cat-grid, .icon-grid, .range-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .cat-img { height: 120px; }
+    .cat-grid { gap: 0.6rem; }
+    .icon-grid, .range-grid { grid-template-columns: 1fr; }
   }
 </style>

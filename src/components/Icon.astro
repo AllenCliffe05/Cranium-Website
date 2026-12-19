@@ -1,7 +1,7 @@
 ---
 // Simple rounded line icons in the brand style.
 interface Props {
-  name: 'shield' | 'strength' | 'leaf' | 'hands' | 'arrow' | 'download' | 'calendar' | 'globe' | 'check';
+  name: 'shield' | 'strength' | 'leaf' | 'hands' | 'arrow' | 'download' | 'calendar' | 'globe' | 'check' | 'phone' | 'mail';
   size?: number;
 }
 const { name, size = 28 } = Astro.props;
@@ -15,6 +15,8 @@ const paths: Record<Props['name'], string> = {
   calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  phone: '<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2z"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>',
 };
 ---
 

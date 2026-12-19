@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="Privacy and POPIA notice | Cranium Medical Products" description="How Cranium Medical Products collects and uses personal information.">
+  <PageHero eyebrow="Legal" title="Privacy and POPIA notice" crumbs={[{ label: 'Privacy' }]} />
+  <section class="section-tight">
+    <div class="wrap prose">
+      <p class="note">
+        Draft outline only. This notice must be written and approved by Cranium’s legal adviser and Information Officer
+        before the website launches or any form is connected.
+      </p>
+      <h2>Who we are</h2>
+      <p>{site.name} is the responsible party for personal information collected through this website.</p>
+      <span class="flag">Content needed: registered name, registration number, address and Information Officer</span>
+      <h2>What we collect</h2>
+      <p>The details you give us in our forms, such as your name, work email, phone number, organisation and role, and the content of your enquiry.</p>
+      <h2>Why we collect it</h2>
+      <p>To reply to your enquiry, send the documents you ask for and, only if you opt in, send you news about our products.</p>
+      <h2>Where it is stored</h2>
+      <span class="flag">Content needed: CRM provider, hosting location and cross-border transfer basis</span>
+      <h2>Your rights</h2>
+      <p>You may ask to see, correct or delete your personal information, and you may unsubscribe from marketing at any time.</p>
+      <h2>Contact</h2>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section-tight {
+    padding-bottom: var(--section);
+  }
+</style>

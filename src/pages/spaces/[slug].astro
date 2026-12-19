@@ -1,69 +1,30 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
-import { products } from '../../data/products';
-import { spaces, comingSoon } from '../../data/spaces';
+import ProductCard from '../../components/ProductCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { products, rangeBySlug, productsInSpace } from '../../data/products';
+import { spaces, comingSoon, type Space } from '../../data/spaces';
 import { plasticColours, bookMeetingHref } from '../../data/site';
 
-const title = 'Mental health bedroom furniture: anti-ligature beds and storage | Cranium';
-const description =
-  'Anti-ligature beds, bedside lockers, wardrobes and desks for acute and residential mental health bedrooms. Seamless rotomoulded furniture designed to feel calm, safe and dignified.';
+export function getStaticPaths() {
+  return spaces.map((space) => ({ params: { slug: space.slug }, props: { space } }));
+}
 
-const roomTypes = [
-  {
-    id: 'acute',
-    label: 'Acute and high-risk',
-    heading: 'For acute psychiatric wards',
-    body: 'Where risk is highest, every piece is one-piece rotomoulded LLDPE with no joins and no exposed fixings, and can be weighted or floor-anchored.',
-    image: '/images/rooms/bedroom-restranium.webp',
-    set: ['cr-bd2', 'cr-bd2-r', 'cr-2t', 'cr-st', 'cr-fd', 'luna'],
-  },
-  {
-    id: 'residential',
-    label: 'Residential and longer stay',
-    heading: 'For residential and longer-stay care',
-    body: 'For recovery-focused settings, the Natura Series adds nature-inspired texture, wider beds and more storage, built to the same safety specification.',
-    image: '/images/rooms/bedroom-natura-wide.webp',
-    set: ['cr-bd-nw', 'cr-obc2-n', 'cr-wrd-1', 'cr-wrd-2', 'cr-cup-6', 'cr-fd'],
-  },
-];
-
-const risks = [
-  {
-    risk: 'Ligature points',
-    answer: 'Rounded, seamless forms with no exposed rails, anchor points or protrusions on beds and storage.',
-  },
-  {
-    risk: 'Hidden items',
-    answer: 'Sealed construction removes the crevices and cavities that create concealment risks. Open shelving allows quick inspection.',
-  },
-  {
-    risk: 'Furniture used as a weapon',
-    answer: 'Beds and stools can be sand-filled for weight. Beds, wardrobes and desks can be anchored to the floor.',
-  },
-  {
-    risk: 'Cleaning and infection control',
-    answer: 'Non-porous, continuous shells that are designed to withstand institutional cleaning chemicals.',
-  },
-  {
-    risk: 'Tampering',
-    answer: 'Tamper-resistant fixings and access on storage, with no exposed hardware inside wardrobes.',
-  },
-  {
-    risk: 'An institutional feel',
-    answer: 'Natura textures, woodgrain accents and a calm colour palette so the room feels like a bedroom, not a cell.',
-  },
-];
-
-const palettes = [
-  { name: 'Forest calm', colours: ['PL-WA', 'PL-BG', 'PL-GW'], note: 'Walk Away green with Birch Grey and Gull Wing.' },
-  { name: 'Coastal', colours: ['PL-TB', 'PL-NO', 'PL-BG'], note: 'Torres Blue and Night Out with Birch Grey.' },
-  { name: 'Soft warmth', colours: ['PL-PM', 'PL-BG', 'PL-GR'], note: 'Peach Melba accents for younger people’s rooms.' },
-];
+const { space } = Astro.props as { space: Space };
 const colourByCode = Object.fromEntries(plasticColours.map((c) => [c.code, c]));
-
-const bedroomSoon = comingSoon.filter((c) => c.spaces.includes('bedrooms'));
-const otherSpaces = spaces.filter((s) => s.slug !== 'bedrooms').slice(0, 3);
+const all = productsInSpace(space.slug);
+const rangeCount = new Set(all.map((p) => p.range)).size;
+const glance = [
+  { value: String(all.length), label: `products across ${rangeCount} range${rangeCount === 1 ? '' : 's'}` },
+  ...space.glance,
+].slice(0, 4);
+const soon = comingSoon.filter((c) => c.spaces.includes(space.slug));
+const others = spaces.filter((s) => s.slug !== space.slug).slice(0, 3);
+const defaultTab = space.groups.length > 1 ? 1 : 0;
+// Products used in this space but not shown in a recommended set
+const shown = new Set(space.groups.flatMap((g) => g.products));
+const alsoSuits = all.filter((p) => !shown.has(p.slug));
 
 const jsonLd = [
   {
@@ -72,43 +33,32 @@ const jsonLd = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.craniumsa.co.za/' },
       { '@type': 'ListItem', position: 2, name: 'Spaces', item: 'https://www.craniumsa.co.za/spaces/' },
-      { '@type': 'ListItem', position: 3, name: 'Patient bedrooms', item: 'https://www.craniumsa.co.za/spaces/bedrooms/' },
+      { '@type': 'ListItem', position: 3, name: space.name, item: `https://www.craniumsa.co.za/spaces/${space.slug}/` },
     ],
   },
 ];
 ---
 
-<BaseLayout title={title} description={description} image="/images/rooms/bedroom-natura-wide.webp" jsonLd={jsonLd}>
+<BaseLayout title={space.title} description={space.description} image={space.image} jsonLd={jsonLd}>
   <!-- HERO -->
   <section class="space-hero">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb">
-        <a href="/">Home</a><span>/</span><a href="/spaces/">Spaces</a><span>/</span><span aria-current="page"
-          >Patient bedrooms</span
-        >
+        <a href="/">Home</a><span>/</span><a href="/spaces/">Spaces</a><span>/</span><span aria-current="page">{space.name}</span>
       </nav>
     </div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow">Spaces · Patient bedrooms</span>
-        <h1 class="lower">A room to rest, recover and feel at home.</h1>
-        <p class="lede">
-          A patient bedroom is where people spend most of their time, and often where they are alone. It has to be
-          safe without anyone feeling watched or contained. Cranium bedroom furniture is designed for both.
-        </p>
+        <span class="eyebrow">Spaces · {space.name}</span>
+        <h1 class="lower">{space.heading}</h1>
+        <p class="lede">{space.intro}</p>
         <div class="hero-ctas">
           <a class="btn btn-primary" href="#room-plan">Request a room plan</a>
           <a class="btn btn-ghost" href="#furniture">See the furniture</a>
         </div>
       </div>
       <div class="hero-media">
-        <img
-          src="/images/rooms/bedroom-natura-wide.webp"
-          alt="Natura Wide Bed in a bright residential bedroom with a window and artwork"
-          width="1059"
-          height="1241"
-          fetchpriority="high"
-        />
+        <img src={space.image} alt={space.imageAlt} fetchpriority="high" />
       </div>
     </div>
   </section>
@@ -116,76 +66,83 @@ const jsonLd = [
   <!-- AT A GLANCE -->
   <section class="glance">
     <div class="wrap glance-grid">
-      <div><strong>2</strong><span>bedroom types: acute and residential</span></div>
-      <div><strong>15</strong><span>bedroom products across three ranges</span></div>
-      <div><strong>12</strong><span>plastic colours, plus woodgrains and textiles</span></div>
-      <div><strong>1</strong><span>manufacturer, from design to quality control</span></div>
+      {glance.map((g) => <div><strong>{g.value}</strong><span>{g.label}</span></div>)}
     </div>
   </section>
 
-  <!-- ROOM TYPES + FURNITURE -->
+  <!-- RECOMMENDED SETS -->
   <section class="section" id="furniture">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">The recommended set</span>
-        <h2 class="lower">Choose the room you’re planning.</h2>
-      </div>
-
-      <div class="tabs" role="tablist" aria-label="Bedroom type" data-tabs>
-        {
-          roomTypes.map((t, i) => (
-            <button
-              role="tab"
-              type="button"
-              id={`tab-${t.id}`}
-              aria-controls={`panel-${t.id}`}
-              aria-selected={i === 1 ? 'true' : 'false'}
-              tabindex={i === 1 ? 0 : -1}
-            >
-              {t.label}
-            </button>
-          ))
-        }
+        <h2 class="lower">{space.groups.length > 1 ? 'Choose the room you’re planning.' : 'What goes in the room.'}</h2>
       </div>
 
       {
-        roomTypes.map((t, i) => (
-          <div role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 1} class="panel">
+        space.groups.length > 1 && (
+          <div class="tabs" role="tablist" aria-label="Room type" data-tabs>
+            {space.groups.map((g, i) => (
+              <button
+                role="tab"
+                type="button"
+                id={`tab-${g.id}`}
+                aria-controls={`panel-${g.id}`}
+                aria-selected={i === defaultTab ? 'true' : 'false'}
+                tabindex={i === defaultTab ? 0 : -1}
+              >
+                {g.label}
+              </button>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        space.groups.map((g, i) => (
+          <div role="tabpanel" id={`panel-${g.id}`} aria-labelledby={`tab-${g.id}`} hidden={i !== defaultTab} class="panel">
             <div class="panel-intro">
-              <img src={t.image} alt="" loading="lazy" />
+              <img src={g.image} alt="" loading="lazy" />
               <div>
-                <h3 class="lower">{t.heading}</h3>
-                <p>{t.body}</p>
+                <h3 class="lower">{g.heading}</h3>
+                <p>{g.body}</p>
                 <button class="link-arrow as-button" type="button" data-open-brochure>
-                  Download the bedroom pack <Icon name="download" size={16} />
+                  Download the room pack <Icon name="download" size={16} />
                 </button>
               </div>
             </div>
             <div class="product-grid">
-              {t.set.map((key) => {
-                const p = products[key];
-                return (
-                  <a class="product" href={`/products/${key}/`}>
-                    <div class="p-img">
-                      <img src={p.image} alt={p.name} loading="lazy" />
-                    </div>
-                    <div class="p-body">
-                      <span class="p-code">{p.code}</span>
-                      <h4>{p.name}</h4>
-                      <p>{p.summary}</p>
-                      <ul>
-                        {p.features.map((f) => (
-                          <li>{f}</li>
-                        ))}
-                      </ul>
-                      <span class="p-range">{p.range}</span>
-                    </div>
-                  </a>
-                );
-              })}
+              {g.products.map((key) => products[key] && <ProductCard product={products[key]} />)}
             </div>
           </div>
         ))
+      }
+
+      {
+        space.needsClinicalReview && (
+          <p class="review">
+            Please confirm with your clinical team which items are suitable for your seclusion rooms. Our team can
+            share data sheets to support that review.
+          </p>
+        )
+      }
+
+      {
+        alsoSuits.length > 0 && (
+          <div class="also">
+            <h3 class="lower">Also suits this space</h3>
+            <div class="also-list">
+              {alsoSuits.map((p) => (
+                <a href={`/products/${p.range}/${p.slug}/`}>
+                  <img src={p.image} alt="" loading="lazy" />
+                  <span>
+                    {p.name}
+                    <small>{rangeBySlug[p.range]?.name}</small>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )
       }
     </div>
   </section>
@@ -195,10 +152,8 @@ const jsonLd = [
     <div class="wrap risks-grid">
       <div class="risks-head">
         <span class="eyebrow">Designed around the risks</span>
-        <h2 class="lower">What we design out of the bedroom.</h2>
-        <p class="lede">
-          Every bedroom product starts with the hazards that room presents. Here is how the range responds to each.
-        </p>
+        <h2 class="lower">What we design out of the room.</h2>
+        <p class="lede">Every product starts with the hazards the room presents. Here is how the range responds to each.</p>
         <p class="note">
           Data sheets and test reports will be published in the resource library as they are finalised. Ask our team for
           the latest documentation for your specification.
@@ -206,7 +161,7 @@ const jsonLd = [
       </div>
       <dl class="risk-list">
         {
-          risks.map((r, i) => (
+          space.risks.map((r, i) => (
             <div class="risk" data-reveal>
               <dt>
                 <span>{String(i + 1).padStart(2, '0')}</span>
@@ -225,16 +180,14 @@ const jsonLd = [
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Inspiration</span>
-        <h2 class="lower">Bedrooms we’ve imagined.</h2>
+        <h2 class="lower">Rooms we’ve imagined.</h2>
       </div>
       <div class="gallery">
-        <img class="g1" src="/images/rooms/bedroom-wardrobe.webp" alt="Natura wardrobe with clothing rail beside a bed" loading="lazy" />
-        <img class="g2" src="/images/rooms/bedroom-natura-locker.webp" alt="Natura bedside locker next to a bed" loading="lazy" />
-        <img class="g3" src="/images/rooms/bedroom-desk.webp" alt="Floor-mounted desk and stool by a window" loading="lazy" />
-        <img class="g4" src="/images/rooms/bedroom-cupboard.webp" alt="Six-compartment cupboard in a patient bedroom" loading="lazy" />
-        <img class="g5" src="/images/rooms/bedroom-taper.webp" alt="Taper Mental Health Bed with Luna mattress" loading="lazy" />
+        {space.gallery.map((g, i) => <img class={`g${i + 1}`} src={g.src} alt={g.alt} loading="lazy" />)}
       </div>
-      <p class="caption">Images are product visualisations. Photography of completed installations will be added.</p>
+      <p class="caption">
+        Images are product visualisations. <span class="flag">Content needed: installation photography</span>
+      </p>
     </div>
   </section>
 
@@ -245,14 +198,14 @@ const jsonLd = [
         <span class="eyebrow">Colour and finish</span>
         <h2 class="lower">Colours chosen for calm.</h2>
         <p class="lede">
-          Our palette draws on natural tones and textures, chosen for the effect each colour has on mood and
-          stimulation, rather than on trend.
+          Our palette draws on natural tones and textures, chosen for the effect each colour has on mood and stimulation,
+          rather than on trend.
         </p>
         <a class="link-arrow" href="/resources/colours/">Explore all colours and finishes <Icon name="arrow" size={16} /></a>
       </div>
       <div class="palettes">
         {
-          palettes.map((p) => (
+          space.palettes.map((p) => (
             <div class="palette">
               <div class="chips">
                 {p.colours.map((code) => (
@@ -270,7 +223,7 @@ const jsonLd = [
           <span class="flag">Coming in a later phase</span>
           <div>
             <h4>Room configurator</h4>
-            <p>Try colours and layouts on a bedroom in your browser, then send the result to our team.</p>
+            <p>Try colours and layouts on a room in your browser, then send the result to our team.</p>
           </div>
         </div>
         <p class="caption">On-screen colours are indicative. Physical swatches are available on request.</p>
@@ -278,41 +231,42 @@ const jsonLd = [
     </div>
   </section>
 
-  <!-- COMING SOON -->
-  <section class="section soon">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow">Coming soon for bedrooms</span>
-        <h2 class="lower">In development.</h2>
-      </div>
-      <div class="soon-grid">
-        {
-          bedroomSoon.map((c) => (
-            <article class="soon-card">
-              <img src={c.image} alt="" loading="lazy" />
-              <div>
-                <span class="soon-badge">In development</span>
-                <h3>{c.name}</h3>
-                <p>{c.note}</p>
-                <a class="link-arrow" href="/products/coming-soon/">
-                  Register interest <Icon name="arrow" size={16} />
-                </a>
-              </div>
-            </article>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+  {
+    soon.length > 0 && (
+      <section class="section soon">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">Coming soon for this space</span>
+            <h2 class="lower">In development.</h2>
+          </div>
+          <div class="soon-grid">
+            {soon.map((c) => (
+              <article class="soon-card">
+                <img src={c.image} alt="" loading="lazy" />
+                <div>
+                  <span class="soon-badge">In development</span>
+                  <h3>{c.name}</h3>
+                  <p>{c.note}</p>
+                  <a class="link-arrow" href={`/products/coming-soon/#${c.slug}`}>
+                    Register interest <Icon name="arrow" size={16} />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   <!-- ROOM PLAN FORM -->
   <section class="section plan" id="room-plan">
     <div class="wrap plan-grid">
       <div>
         <span class="eyebrow">Request a room plan</span>
-        <h2 class="lower">Planning bedrooms for a new unit or refurbishment?</h2>
+        <h2 class="lower">Planning {space.name.toLowerCase()} for a new unit or refurbishment?</h2>
         <p class="lede">
-          Tell us about the project and our team will come back with a recommended bedroom set, colours and a quotation.
+          Tell us about the project and our team will come back with a recommended set, colours and a quotation.
         </p>
         <ul class="plan-points">
           <li><Icon name="check" size={18} /> A recommended set for your acuity level</li>
@@ -321,51 +275,7 @@ const jsonLd = [
         </ul>
         <a class="link-arrow light" href={bookMeetingHref}>Prefer to talk? Book a meeting <Icon name="arrow" size={16} /></a>
       </div>
-      <form class="plan-form" data-plan-form>
-        <div class="row">
-          <label>Name<input name="name" autocomplete="name" required /></label>
-          <label>Work email<input name="email" type="email" autocomplete="email" required /></label>
-        </div>
-        <div class="row">
-          <label>Organisation<input name="organisation" autocomplete="organization" /></label>
-          <label>Country<input name="country" autocomplete="country-name" /></label>
-        </div>
-        <div class="row">
-          <label
-            >Facility type
-            <select name="facility">
-              <option value="">Select</option>
-              <option>Acute psychiatric</option>
-              <option>Residential or long-stay mental health</option>
-              <option>Child and adolescent</option>
-              <option>Addiction and rehabilitation</option>
-              <option>Correctional</option>
-              <option>Other</option>
-            </select>
-          </label>
-          <label>Number of bedrooms<input name="rooms" inputmode="numeric" /></label>
-        </div>
-        <label
-          >Timeline
-          <select name="timeline">
-            <option value="">Select</option>
-            <option>Within 3 months</option>
-            <option>3 to 6 months</option>
-            <option>6 to 12 months</option>
-            <option>Still planning</option>
-          </select>
-        </label>
-        <label>Anything else we should know?<textarea name="message" rows="3"></textarea></label>
-        <label class="check"
-          ><input type="checkbox" required /><span
-            >I agree that Cranium may contact me about this request, in line with the <a href="/privacy/">privacy notice</a>.</span
-          ></label
-        >
-        <button class="btn btn-primary" type="submit">Send request</button>
-        <p class="thanks" data-plan-thanks hidden>
-          Thank you. This is a design preview, so nothing was sent. In the live site this goes to the sales team.
-        </p>
-      </form>
+      <LeadForm kind="room-plan" submitLabel="Send request" context={space.name} />
     </div>
   </section>
 
@@ -378,7 +288,7 @@ const jsonLd = [
       </div>
       <div class="more-grid">
         {
-          otherSpaces.map((s) => (
+          others.map((s) => (
             <a class="more-card" href={`/spaces/${s.slug}/`}>
               <img src={s.image} alt="" loading="lazy" />
               <h3>{s.name}</h3>
@@ -414,15 +324,7 @@ const jsonLd = [
     });
   });
 
-  // Prototype form: show a thank-you message only.
-  const form = document.querySelector<HTMLFormElement>('[data-plan-form]');
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!form.reportValidity()) return;
-    document.querySelector<HTMLElement>('[data-plan-thanks]')!.hidden = false;
-  });
 </script>
-
 <style>
   .space-hero {
     padding-top: 1.2rem;
@@ -562,77 +464,8 @@ const jsonLd = [
 
   .product-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.2rem;
-  }
-  .product {
-    display: flex;
-    flex-direction: column;
-    background: var(--white);
-    border-radius: var(--radius);
-    overflow: hidden;
-    text-decoration: none;
-    color: inherit;
-    transition:
-      transform 0.3s ease,
-      box-shadow 0.3s ease;
-  }
-  .product:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow);
-  }
-  .p-img {
-    background: linear-gradient(180deg, #f3f1ec, #e9e5dd);
-    height: 250px;
-    padding: 1.6rem;
-  }
-  .p-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    mix-blend-mode: multiply;
-  }
-  .p-body {
-    padding: 1.5rem 1.6rem 1.7rem;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-  .p-code {
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    color: var(--teal);
-    opacity: 0.75;
-  }
-  .p-body h4 {
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin: 0.25rem 0 0.5rem;
-  }
-  .p-body p {
-    color: var(--muted);
-    font-size: 0.93rem;
-  }
-  .p-body ul {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 1.2rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  .p-body li {
-    font-size: 0.76rem;
-    padding: 0.35em 0.8em;
-    border-radius: 999px;
-    background: var(--mint-soft);
-    color: var(--teal-deep);
-  }
-  .p-range {
-    margin-top: auto;
-    font-size: 0.82rem;
-    color: var(--muted);
   }
 
   /* Risks */
@@ -852,60 +685,55 @@ const jsonLd = [
     color: var(--mint);
     border-color: rgba(189, 219, 201, 0.4);
   }
-  .plan-form {
-    background: var(--paper);
-    color: var(--ink);
-    border-radius: var(--radius-lg);
-    padding: clamp(24px, 3.5vw, 44px);
-    display: grid;
-    gap: 0.9rem;
-  }
-  .row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.9rem;
-  }
-  .plan-form label {
-    display: grid;
-    gap: 0.3rem;
-    font-size: 0.85rem;
-    font-weight: 400;
-    color: var(--muted);
-  }
-  .plan-grid > *,
-  .row > * {
-    min-width: 0;
-  }
-  .plan-form input:not([type='checkbox']),
-  .plan-form select,
-  .plan-form textarea {
-    width: 100%;
-    font: inherit;
-    font-size: 0.98rem;
-    color: var(--ink);
-    padding: 0.75em 0.9em;
+  .review {
+    margin-top: 1.4rem;
+    padding: 1rem 1.2rem;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--line);
-    background: var(--white);
+    background: #fbe9c9;
+    color: #6b4a12;
+    font-size: 0.92rem;
   }
-  .plan-form .check {
+
+  .also {
+    margin-top: 3rem;
+  }
+  .also h3 {
+    font-size: 1.4rem;
+    font-weight: 500;
+  }
+  .also-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.7rem;
+  }
+  .also-list a {
     display: flex;
-    gap: 0.6rem;
-    align-items: flex-start;
-    font-size: 0.8rem;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-weight: 400;
+    font-size: 0.92rem;
+  }
+  .also-list img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    background: var(--stone);
+    border-radius: 8px;
+    padding: 4px;
+    mix-blend-mode: multiply;
+  }
+  .also-list small {
+    display: block;
+    color: var(--muted);
     font-weight: 300;
+    font-size: 0.78rem;
   }
-  .plan-form .check input {
-    margin-top: 0.25rem;
-    accent-color: var(--teal);
-  }
-  .plan-form .btn {
-    justify-content: center;
-  }
-  .thanks {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--teal);
+  .caption .flag {
+    margin-left: 0.5rem;
   }
 
   /* More spaces */

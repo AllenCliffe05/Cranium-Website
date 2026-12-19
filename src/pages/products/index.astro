@@ -1,0 +1,204 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductsNav from '../../components/ProductsNav.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { productList, ranges, categories, productsInCategory } from '../../data/products';
+import { spaces } from '../../data/spaces';
+
+const materials = [...new Set(productList.flatMap((p) => p.materials))].sort();
+---
+
+<BaseLayout
+  title="Anti-ligature furniture for mental health and secure care: all products | Cranium"
+  description="Browse Cranium's full range of anti-ligature, anti-stash furniture for mental health, behavioural health and secure care: beds, storage, seating, tables, mattresses and accessories."
+>
+  <PageHero
+    eyebrow="Products"
+    title="Everything you need to specify a complete care environment."
+    lede="Eight ranges of furniture designed and made in-house for mental health, behavioural health and secure care. Filter by category, range, space or material."
+    crumbs={[{ label: 'Products' }]}
+  />
+  <ProductsNav active="all" />
+
+  <section class="catalogue">
+    <div class="wrap layout">
+      <aside class="filters" aria-label="Filter products" data-filters>
+        <div class="filter-group">
+          <h2>Category</h2>
+          {categories.map((c) => <label><input type="checkbox" name="category" value={c.slug} /> {c.name} <small>{productsInCategory(c.slug).length}</small></label>)}
+        </div>
+        <div class="filter-group">
+          <h2>Range</h2>
+          {ranges.map((r) => <label><input type="checkbox" name="range" value={r.slug} /> {r.name}</label>)}
+        </div>
+        <div class="filter-group">
+          <h2>Space</h2>
+          {spaces.map((s) => <label><input type="checkbox" name="space" value={s.slug} /> {s.name}</label>)}
+        </div>
+        <div class="filter-group">
+          <h2>Material</h2>
+          {materials.map((m) => <label><input type="checkbox" name="material" value={m} /> {m}</label>)}
+        </div>
+        <button type="button" class="clear" data-clear>Clear filters</button>
+      </aside>
+
+      <div>
+        <p class="count" aria-live="polite"><strong data-count>{productList.length}</strong> products</p>
+        <div class="grid" data-grid>
+          {productList.map((p) => <ProductCard product={p} />)}
+        </div>
+        <p class="empty" data-empty hidden>No products match those filters. Try removing one.</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Not sure what you need?" body="Tell us about the space and our team will recommend a complete set, with colours and a quotation." />
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-filters]')!;
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-grid] > a'));
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const checked = (name: string) =>
+    Array.from(root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)).map((i) => i.value);
+
+  const apply = () => {
+    const k = checked('category');
+    const r = checked('range');
+    const s = checked('space');
+    const m = checked('material');
+    let n = 0;
+    cards.forEach((c) => {
+      const ok =
+        (!k.length || k.includes(c.dataset.category!)) &&
+        (!r.length || r.includes(c.dataset.range!)) &&
+        (!s.length || s.some((x) => c.dataset.spaces!.split(' ').includes(x))) &&
+        (!m.length || m.some((x) => c.dataset.materials!.split('|').includes(x)));
+      c.hidden = !ok;
+      if (ok) n++;
+    });
+    count.textContent = String(n);
+    empty.hidden = n > 0;
+    const params = new URLSearchParams();
+    k.forEach((x) => params.append('category', x));
+    r.forEach((x) => params.append('range', x));
+    s.forEach((x) => params.append('space', x));
+    m.forEach((x) => params.append('material', x));
+    history.replaceState(null, '', params.toString() ? `?${params}` : location.pathname);
+  };
+
+  // Restore filters from the address, e.g. /products/?space=bedrooms
+  const params = new URLSearchParams(location.search);
+  root.querySelectorAll<HTMLInputElement>('input').forEach((i) => {
+    if (params.getAll(i.name).includes(i.value)) i.checked = true;
+  });
+  root.addEventListener('change', apply);
+  root.querySelector('[data-clear]')!.addEventListener('click', () => {
+    root.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.checked = false));
+    apply();
+  });
+  apply();
+</script>
+
+<style>
+  .catalogue {
+    padding-bottom: var(--section);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+  .filters {
+    position: sticky;
+    top: 110px;
+    display: grid;
+    gap: 1.6rem;
+  }
+  .filter-group {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .filter-group h2 {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.3rem;
+  }
+  .filter-group label {
+    display: flex;
+    gap: 0.55rem;
+    align-items: center;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .filter-group label small {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .filter-group input {
+    accent-color: var(--teal);
+    width: 17px;
+    height: 17px;
+  }
+  .clear {
+    justify-self: start;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 0.88rem;
+    color: var(--teal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .count {
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+  .grid > :global([hidden]) {
+    display: none;
+  }
+  .empty {
+    padding: 2rem;
+    background: var(--white);
+    border-radius: var(--radius);
+    text-align: center;
+  }
+  @media (max-width: 1100px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .filters {
+      position: static;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      padding: 1.2rem;
+      background: var(--white);
+      border-radius: var(--radius);
+    }
+  }
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

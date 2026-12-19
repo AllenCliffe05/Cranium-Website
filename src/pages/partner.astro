@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Icon from '../components/Icon.astro';
+
+const offer = [
+  ['A specialist range', 'Eight ranges for mental health, behavioural health and secure care, designed and made by Cranium.'],
+  ['Sales and specification support', 'Product training, specification help and support on tenders and large projects.'],
+  ['Marketing materials', 'Catalogue, colour guide, photography and, as they are completed, data sheets and BIM files.'],
+  ['A clear territory', 'Territories agreed in writing and linked to agreed performance and pricing commitments.'],
+];
+const lookFor = [
+  'An established presence in healthcare, behavioural health or secure-environment supply',
+  'Relationships with hospitals, care groups, architects, contractors or government buyers',
+  'The ability to hold stock or manage import, delivery and installation in your region',
+  'A commitment to representing Cranium’s positioning and agreed pricing',
+];
+const steps = ['Apply below', 'Introductory call', 'Market and fit review', 'Agreement and onboarding'];
+---
+
+<BaseLayout
+  title="Become a Cranium distributor: anti-ligature furniture partners | Cranium"
+  description="Apply to distribute Cranium anti-ligature furniture for mental health, behavioural health and secure care in your region."
+>
+  <PageHero
+    eyebrow="Partner with us"
+    title="Bring healing spaces to your region."
+    lede="We work with specialist distributors who share our view that safe furniture can also be beautiful. If you supply healthcare or secure environments, we would like to hear from you."
+    crumbs={[{ label: 'Partner with us' }]}
+    image="/images/rooms/waiting-harvest.webp"
+    imageAlt="Harvest waiting room seating in a bright reception area"
+  >
+    <a slot="actions" class="btn btn-primary" href="#apply">Apply to distribute</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">What partners receive</span>
+        <h2 class="lower">Support to sell a specialist range well.</h2>
+      </div>
+      <div class="cards">
+        {
+          offer.map(([t, b]) => (
+            <article class="card" data-reveal>
+              <h3>{t}</h3>
+              <p>{b}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="note mt">Partnership terms are agreed individually. Nothing on this page is an offer or a commitment of territory.</p>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap split-2">
+      <div>
+        <span class="eyebrow">Who we look for</span>
+        <h2 class="lower">Specialists, not generalists.</h2>
+      </div>
+      <ul class="checks">
+        {
+          lookFor.map((l) => (
+            <li>
+              <Icon name="check" size={18} /> {l}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2 class="lower">From application to first order.</h2>
+      </div>
+      <ol class="flow">
+        {
+          steps.map((s, i) => (
+            <li>
+              <span>{i + 1}</span>
+              {s}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section tint-mint" id="apply">
+    <div class="wrap split-2">
+      <div>
+        <span class="eyebrow">Apply</span>
+        <h2 class="lower">Tell us about your business.</h2>
+        <p>Our international team reviews every application and will reply to arrange an introductory call.</p>
+      </div>
+      <LeadForm kind="distributor" submitLabel="Send application" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .mt {
+    margin-top: 1.6rem;
+  }
+  .checks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .checks li {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .checks :global(svg) {
+    color: var(--teal);
+    flex-shrink: 0;
+    margin-top: 0.2em;
+  }
+  .flow {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+  .flow li {
+    display: grid;
+    gap: 0.8rem;
+    padding: 1.4rem;
+    border-radius: var(--radius);
+    background: var(--white);
+    font-weight: 500;
+    color: var(--teal);
+  }
+  .flow span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--mint);
+    color: var(--teal-deep);
+  }
+  @media (max-width: 760px) {
+    .flow {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

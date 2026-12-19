@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+---
+
+<BaseLayout title="Website terms of use | Cranium Medical Products" description="Terms of use for the Cranium Medical Products website.">
+  <PageHero eyebrow="Legal" title="Website terms of use" crumbs={[{ label: 'Terms' }]} />
+  <section class="section-tight">
+    <div class="wrap prose">
+      <p class="note">
+        Draft outline only. Terms must be written and approved by Cranium’s legal adviser before launch.
+      </p>
+      <h2>Product information</h2>
+      <p>
+        Images are illustrative and many are renders. Dimensions, colours and specifications are indicative and must be
+        confirmed in a written quotation before ordering.
+      </p>
+      <h2>Quotations and orders</h2>
+      <p>Orders are governed by Cranium Medical Products’ terms and conditions of sale, supplied with each quotation.</p>
+      <h2>Intellectual property</h2>
+      <p>Product designs, images, text and the Cranium name and logo belong to Cranium Medical Products and may not be reused without permission.</p>
+      <span class="flag">Content needed: legal review, governing law and liability wording</span>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section-tight {
+    padding-bottom: var(--section);
+  }
+</style>

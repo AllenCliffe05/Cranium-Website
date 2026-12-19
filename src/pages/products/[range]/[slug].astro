@@ -1,0 +1,564 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProductsNav from '../../../components/ProductsNav.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import LeadForm from '../../../components/LeadForm.astro';
+import Icon from '../../../components/Icon.astro';
+import { productList, productsInRange, rangeBySlug, type Product } from '../../../data/products';
+import { spaceBySlug } from '../../../data/spaces';
+import { plasticColours, bookMeetingHref, site } from '../../../data/site';
+
+export function getStaticPaths() {
+  return productList.map((product) => ({ params: { range: product.range, slug: product.slug }, props: { product } }));
+}
+const { product: p } = Astro.props as { product: Product };
+const range = rangeBySlug[p.range];
+const related = productsInRange(p.range).filter((x) => x.slug !== p.slug).slice(0, 3);
+const isLLDPE = p.materials.some((m) => m.includes('LLDPE'));
+const url = `${site.url}/products/${p.range}/${p.slug}/`;
+
+const docs = [
+  { title: 'Product data sheet', note: 'Dimensions, materials and specification', status: 'Request' },
+  { title: 'BIM and CAD files', note: 'Revit and DWG', status: 'Request' },
+  { title: 'Installation and care guide', note: 'Fixing, cleaning and maintenance', status: 'Request' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    sku: p.codeToConfirm ? undefined : p.code,
+    description: p.summary,
+    image: new URL(p.image, site.url).href,
+    url,
+    brand: { '@type': 'Brand', name: 'Cranium' },
+    manufacturer: { '@type': 'Organization', name: site.name },
+    category: range.name,
+    material: p.materials.join(', '),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Products', item: `${site.url}/products/` },
+      { '@type': 'ListItem', position: 2, name: range.name, item: `${site.url}/products/${p.range}/` },
+      { '@type': 'ListItem', position: 3, name: p.name, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`${p.name} (${p.code}) | ${range.name} | Cranium`}
+  description={`${p.summary} ${p.features[0]}. Designed and made by Cranium for mental health and secure care environments.`}
+  image={p.image}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span>/</span><a href="/products/">Products</a><span>/</span><a href={`/products/${p.range}/`}>{range.name}</a><span>/</span><span aria-current="page">{p.name}</span>
+    </nav>
+  </div>
+
+  <section class="detail">
+    <div class="wrap detail-grid">
+      <div class="media">
+        <div class="stage"><img src={p.image} alt={p.name} fetchpriority="high" /></div>
+      </div>
+
+      <div class="info">
+        <a class="range-link" href={`/products/${p.range}/`}>{range.name}</a>
+        <h1>{p.name}</h1>
+        <p class="code">
+          {p.code}
+          {p.codeToConfirm && <span class="flag">Code to confirm</span>}
+        </p>
+        <p class="summary">{p.summary}</p>
+
+        {
+          isLLDPE && (
+            <div class="picker" data-picker>
+              <p class="picker-label">
+                Colour: <strong data-colour-name>{plasticColours[0].name}</strong> <small data-colour-code>{plasticColours[0].code}</small>
+              </p>
+              <div class="picker-row" role="radiogroup" aria-label="Choose a colour">
+                {plasticColours.map((c, i) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={i === 0 ? 'true' : 'false'}
+                    aria-label={`${c.name} (${c.code})`}
+                    title={c.name}
+                    data-name={c.name}
+                    data-code={c.code}
+                    style={`--c:${c.hex}`}
+                  />
+                ))}
+              </div>
+              <p class="hint">Image shown in a catalogue colour. Colours on screen are indicative; <a href="/resources/colours/#swatches">request swatches</a>.</p>
+            </div>
+          )
+        }
+
+        <div class="ctas">
+          <a class="btn btn-primary" href="#quote">Request a quote</a>
+          <a class="btn btn-ghost" href={bookMeetingHref}><Icon name="calendar" size={18} /> Book a meeting</a>
+        </div>
+
+        <div class="acc">
+          <details open>
+            <summary>Key features</summary>
+            <ul class="features">
+              {p.features.map((f) => <li><Icon name="check" size={18} />{f}</li>)}
+            </ul>
+          </details>
+          <details>
+            <summary>Dimensions</summary>
+            <dl class="specs">
+              {
+                p.dimensions ? (
+                  p.dimensions.map((d) => (
+                    <div>
+                      <dt>{d.label}</dt>
+                      <dd>{d.value}</dd>
+                    </div>
+                  ))
+                ) : (
+                  <div>
+                    <dt>Dimensions</dt>
+                    <dd>Data sheet to follow</dd>
+                  </div>
+                )
+              }
+            </dl>
+            <p class="note">Dimensions are taken from the 2026 catalogue drawings. Confirm against the data sheet before specifying.</p>
+          </details>
+          <details>
+            <summary>Materials and options</summary>
+            <dl class="specs">
+              <div><dt>Materials</dt><dd>{p.materials.join(', ')}</dd></div>
+              {
+                p.variants && (
+                  <div>
+                    <dt>Options</dt>
+                    <dd>{p.variants.map((v) => `${v.code} (${v.name})`).join(', ')}</dd>
+                  </div>
+                )
+              }
+              <div>
+                <dt>Suits</dt>
+                <dd>
+                  {p.spaces.map((s, i) => (
+                    <>
+                      <a href={`/spaces/${s}/`}>{spaceBySlug[s].name}</a>
+                      {i < p.spaces.length - 1 ? ', ' : ''}
+                    </>
+                  ))}
+                </dd>
+              </div>
+              <div><dt>Made by</dt><dd>Cranium Medical Products, South Africa</dd></div>
+            </dl>
+            <span class="flag">Content needed: cleaning and care guidance</span>
+          </details>
+          <details id="documents">
+            <summary>Downloads</summary>
+            <ul class="doc-list">
+              <li>
+                <span class="d-title">Product catalogue 2026<small>PDF, all ranges</small></span>
+                <button class="d-status" type="button" data-open-brochure>Get by email</button>
+              </li>
+              {docs.map((d) => (
+                <li>
+                  <span class="d-title">{d.title}<small>{d.note}</small></span>
+                  <a class="d-status ghost" href="#quote">{d.status}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+          <details>
+            <summary>Certificates and tests</summary>
+            <p class="plain">
+              Test documentation for this product will be published here as it becomes available. Ask our team and we will
+              share what applies to your project.
+            </p>
+            <span class="flag">Content needed: confirmed certificates and test reports only</span>
+          </details>
+        </div>
+        <p class="caption-sm">Product visualisation. <span class="flag">Content needed: photography and room images</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section quote" id="quote">
+    <div class="wrap quote-grid">
+      <div>
+        <span class="eyebrow">Request a quote</span>
+        <h2 class="lower">Interested in the {p.name}?</h2>
+        <p class="lede">Tell us the quantity and where it’s going. Our team will reply with pricing, lead times and documents.</p>
+        <a class="link-arrow light" href={bookMeetingHref}>Prefer to talk? Book a meeting <Icon name="arrow" size={16} /></a>
+      </div>
+      <LeadForm kind="quote" submitLabel="Request a quote" context={`${p.name} (${p.code})`} />
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="section related">
+        <div class="wrap">
+          <h2 class="lower">More from the {range.name}</h2>
+          <div class="grid">
+            {related.map((r) => (
+              <ProductCard product={r} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<script>
+  // Colour selector: updates the label and tells the quote form which colour was chosen.
+  document.querySelectorAll<HTMLElement>('[data-picker]').forEach((picker) => {
+    const name = picker.querySelector<HTMLElement>('[data-colour-name]')!;
+    const code = picker.querySelector<HTMLElement>('[data-colour-code]')!;
+    const ctx = document.querySelector<HTMLInputElement>('#quote input[name="context"]');
+    const base = ctx?.value ?? '';
+    const buttons = Array.from(picker.querySelectorAll<HTMLButtonElement>('button'));
+    const choose = (b: HTMLButtonElement) => {
+      buttons.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      name.textContent = b.dataset.name!;
+      code.textContent = b.dataset.code!;
+      if (ctx) ctx.value = `${base}, colour ${b.dataset.name} (${b.dataset.code})`;
+    };
+    buttons.forEach((b, i) => {
+      b.addEventListener('click', () => choose(b));
+      b.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const next = buttons[(i + step + buttons.length) % buttons.length];
+        next.focus();
+        choose(next);
+      });
+    });
+  });
+  // Links to #documents open the Downloads section.
+  if (location.hash === '#documents') document.querySelector<HTMLDetailsElement>('#documents')?.setAttribute('open', '');
+</script>
+
+<style>
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding-block: 1.2rem 2rem;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(32px, 5vw, 80px);
+    align-items: start;
+    padding-bottom: var(--section);
+  }
+  .media {
+    position: sticky;
+    top: 110px;
+  }
+  .stage {
+    background: radial-gradient(circle at 50% 40%, #fbfaf7, #e7e2d9);
+    border-radius: var(--radius-lg);
+    aspect-ratio: 1 / 0.85;
+    display: grid;
+    place-items: center;
+    padding: 8%;
+  }
+  .stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  .caption {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.8rem;
+  }
+  .range-link {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--teal);
+  }
+  h1 {
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    margin: 0.5rem 0 0.3rem;
+  }
+  .code {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .summary {
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+  .features {
+    list-style: none;
+    padding: 0;
+    margin: 1.4rem 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .features li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+  }
+  .features :global(svg) {
+    color: var(--teal);
+    flex-shrink: 0;
+  }
+  .ctas {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .specs {
+    margin: 0;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 0.4rem 1.5rem;
+  }
+  .specs > div {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .specs > div:last-child {
+    border-bottom: 0;
+  }
+  dt {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  dd {
+    margin: 0;
+    font-weight: 400;
+  }
+  dd a {
+    color: var(--teal);
+  }
+  .note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.8rem;
+  }
+  .quote-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+  }
+  .doc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .doc-list li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .doc-list li:last-child {
+    border-bottom: 0;
+  }
+  .d-title {
+    display: grid;
+    flex: 1;
+    font-weight: 400;
+  }
+  .d-title small {
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.82rem;
+  }
+  .d-status {
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.4em 0.9em;
+    border-radius: 999px;
+    background: var(--mint);
+    color: var(--teal-deep);
+    text-decoration: none;
+    border: 0;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .d-status.ghost {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--teal);
+  }
+  .picker {
+    margin: 1.6rem 0 0.4rem;
+  }
+  .picker-label {
+    font-size: 0.95rem;
+    margin-bottom: 0.7rem;
+  }
+  .picker-label strong {
+    font-weight: 500;
+  }
+  .picker-label small {
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .picker-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .picker-row button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c);
+    cursor: pointer;
+    box-shadow:
+      inset 0 -3px 6px rgba(0, 0, 0, 0.12),
+      0 0 0 1px rgba(0, 0, 0, 0.05);
+    transition: transform 0.15s ease;
+  }
+  .picker-row button:hover {
+    transform: scale(1.08);
+  }
+  .picker-row button[aria-checked='true'] {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 4.5px var(--teal);
+  }
+  .hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.7rem;
+  }
+  .hint a {
+    color: var(--teal);
+  }
+  .info .ctas {
+    margin: 1.6rem 0 2rem;
+  }
+  .acc {
+    border-top: 1px solid var(--line);
+  }
+  .acc details {
+    border-bottom: 1px solid var(--line);
+  }
+  .acc summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.1rem 0;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+  .acc summary::-webkit-details-marker {
+    display: none;
+  }
+  .acc summary::after {
+    content: '+';
+    font-size: 1.4rem;
+    font-weight: 300;
+    color: var(--teal);
+    transition: transform 0.2s ease;
+  }
+  .acc details[open] summary::after {
+    transform: rotate(45deg);
+  }
+  .acc details > :not(summary) {
+    margin-bottom: 1.3rem;
+  }
+  .acc .specs {
+    background: none;
+    padding: 0;
+  }
+  .acc .features {
+    margin-top: 0;
+  }
+  .plain {
+    color: var(--muted);
+  }
+  .caption-sm {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 1.4rem;
+  }
+  .quote {
+    background: var(--teal-deep);
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .quote h2 {
+    color: var(--white);
+  }
+  .quote .eyebrow {
+    color: var(--mint);
+  }
+  .quote .lede {
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: 1.6rem;
+  }
+  .link-arrow.light {
+    color: var(--mint);
+    border-color: rgba(189, 219, 201, 0.4);
+  }
+  .related .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+    margin-top: 1.6rem;
+  }
+  @media (max-width: 900px) {
+    .detail-grid,
+    .quote-grid {
+      grid-template-columns: 1fr;
+    }
+    .media {
+      position: static;
+    }
+    .related .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .specs > div {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+    .related .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

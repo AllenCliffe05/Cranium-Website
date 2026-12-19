@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { spaces } from '../../data/spaces';
+import { sectors } from '../../data/site';
+import { productsInSpace } from '../../data/products';
+---
+
+<BaseLayout
+  title="Spaces: anti-ligature furniture by room for mental health facilities | Cranium"
+  description="Plan each room in a mental health or secure care facility: bedrooms, lounges, dining rooms, sensory rooms, seclusion rooms, reception areas, child and adolescent units and correctional settings."
+>
+  <PageHero
+    eyebrow="Spaces"
+    title="Start with the room."
+    lede="Every space in a care facility carries different risks and a different mood. Choose a room to see the risks we design out, the Cranium pieces that belong there and colour palettes that work."
+    crumbs={[{ label: 'Spaces' }]}
+  />
+
+  <section class="section-tight">
+    <div class="wrap grid">
+      {
+        spaces.map((s, i) => (
+          <a class:list={['space', { big: i === 0 }]} href={`/spaces/${s.slug}/`} data-reveal>
+            <img src={s.image} alt="" loading={i < 3 ? 'eager' : 'lazy'} />
+            <div class="info">
+              <span class="count">{productsInSpace(s.slug).length} products</span>
+              <h2>{s.name}</h2>
+              <p>{s.short}</p>
+              <span class="go">
+                Explore <Icon name="arrow" size={16} />
+              </span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split-2">
+      <div data-reveal>
+        <span class="eyebrow">By sector</span>
+        <h2 class="lower">Planning for a type of facility?</h2>
+        <p class="lede">See which spaces and products matter most in your setting.</p>
+      </div>
+      <ul class="sectors" data-reveal>
+        {
+          sectors.map((s) => (
+            <li>
+              <a href={`/sectors/${s.slug}/`}>
+                <span>{s.name}</span>
+                <Icon name="arrow" size={18} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand title="Planning a whole facility?" body="Our team will help you specify every room, with layouts, colours and a single quotation." />
+</BaseLayout>
+
+<style>
+  .section-tight {
+    padding-bottom: var(--section);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+  .space {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 0.3s ease;
+  }
+  .space:hover {
+    box-shadow: var(--shadow);
+  }
+  .space img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 0.8s ease;
+  }
+  .space:hover img {
+    transform: scale(1.03);
+  }
+  .space.big {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .space.big img {
+    aspect-ratio: auto;
+    flex: 1;
+    min-height: 0;
+  }
+  .info {
+    padding: 1.3rem 1.5rem 1.5rem;
+    display: grid;
+    gap: 0.35rem;
+    background: var(--white);
+    position: relative;
+  }
+  .info h2 {
+    font-size: 1.3rem;
+    color: var(--teal);
+  }
+  .big .info h2 {
+    font-size: 1.8rem;
+  }
+  .info p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+  .count {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--teal);
+    font-weight: 500;
+    margin-top: 0.3rem;
+  }
+  .sectors {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .sectors a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 0.2rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 1.08rem;
+  }
+  .sectors a:hover {
+    color: var(--teal);
+  }
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .space.big {
+      grid-column: auto;
+      grid-row: auto;
+    }
+    .space.big img {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>

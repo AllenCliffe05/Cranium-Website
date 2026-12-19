@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+
+// Placeholder case studies. Each needs a real project, published with the client's permission.
+const projects = [
+  { sector: 'Acute psychiatric', title: 'Acute ward refurbishment', image: '/images/rooms/bedroom-taper.webp' },
+  { sector: 'Residential mental health', title: 'Long-stay residential unit', image: '/images/rooms/bedroom-natura-wide.webp' },
+  { sector: 'Child and adolescent', title: 'Adolescent unit day room', image: '/images/rooms/sensory-beanbag.webp' },
+  { sector: 'Correctional', title: 'Secure facility dining hall', image: '/images/rooms/correctional-dining.webp' },
+  { sector: 'General healthcare', title: 'Emergency department waiting area', image: '/images/rooms/waiting-harvest.webp' },
+  { sector: 'International', title: 'Middle East hospital project', image: '/images/rooms/lounge-realeaux.webp' },
+];
+---
+
+<BaseLayout
+  title="Projects: Cranium furniture in mental health and secure care facilities"
+  description="See how facilities use Cranium anti-ligature furniture to create safe, calm and dignified spaces."
+>
+  <PageHero
+    eyebrow="Projects"
+    title="Healing spaces, in practice."
+    lede="Stories from the facilities we work with: the brief, the rooms, the products and what changed for patients and staff."
+    crumbs={[{ label: 'Projects' }]}
+  />
+
+  <section class="section-tight">
+    <div class="wrap">
+      <p class="note">
+        Layout preview. These cards show how case studies will look. The images are product renders, not photos of real
+        installations. Each project will be added with the client’s permission.
+      </p>
+      <div class="cards grid">
+        {
+          projects.map((p) => (
+            <article class="card" data-reveal>
+              <div class="card-img">
+                <img src={p.image} alt="" loading="lazy" />
+              </div>
+              <small class="sector">{p.sector}</small>
+              <h3>{p.title}</h3>
+              <span class="flag">Content needed: case study</span>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Working on a project?" body="We would be glad to help you plan it, and to tell its story when it opens." />
+</BaseLayout>
+
+<style>
+  .section-tight {
+    padding-bottom: var(--section);
+  }
+  .grid {
+    margin-top: 2rem;
+  }
+  .sector {
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .card .flag {
+    align-self: flex-start;
+  }
+</style>
