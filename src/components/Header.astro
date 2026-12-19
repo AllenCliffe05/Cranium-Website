@@ -1,4 +1,7 @@
 ---
+// Main menu: the categories always show as a row of links along the top.
+// There is no drop-down or hamburger menu. On narrower screens the row moves
+// under the logo and scrolls sideways if needed.
 import Logo from './Logo.astro';
 import { nav, bookMeetingHref } from '../data/site';
 
@@ -29,38 +32,15 @@ const path = Astro.url.pathname;
       </ul>
     </nav>
 
-    <div class="actions">
-      <a class="btn btn-primary book" href={bookMeetingHref}>Book a meeting</a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-menu-toggle>
-        <span class="visually-hidden">Open menu</span>
-        <span class="burger" aria-hidden="true"></span>
-      </button>
-    </div>
-  </div>
-
-  <div class="mobile-nav" id="mobile-nav" hidden data-mobile-nav>
-    <ul>
-      {nav.map((item) => (
-        <li><a href={item.href}>{item.label}</a></li>
-      ))}
-      <li><a class="btn btn-primary" href={bookMeetingHref}>Book a meeting</a></li>
-    </ul>
+    <a class="btn btn-primary book" href={bookMeetingHref}>Book a meeting</a>
   </div>
 </header>
 
 <script>
   const header = document.querySelector<HTMLElement>('[data-header]');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-  const panel = document.querySelector<HTMLElement>('[data-mobile-nav]');
   const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 24);
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
-  toggle?.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!open));
-    if (panel) panel.hidden = open;
-    header?.classList.toggle('menu-open', !open);
-  });
 </script>
 
 <style>
@@ -69,41 +49,36 @@ const path = Astro.url.pathname;
     top: 0;
     z-index: 50;
     color: var(--teal);
-    background: rgba(246, 244, 239, 0.92);
+    background: rgba(246, 244, 239, 0.94);
     backdrop-filter: blur(12px);
     transition:
       background 0.3s ease,
-      box-shadow 0.3s ease,
-      color 0.3s ease;
+      box-shadow 0.3s ease;
   }
   .site-header.overlay {
     position: fixed;
     inset: 0 0 auto 0;
-    background: transparent;
-    backdrop-filter: none;
-  }
-  .site-header.overlay.scrolled,
-  .site-header.menu-open {
-    background: rgba(246, 244, 239, 0.94);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 1px 0 var(--line);
   }
   .site-header.scrolled {
     box-shadow: 0 1px 0 var(--line);
   }
   .bar {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'brand nav book';
     align-items: center;
-    gap: 2rem;
-    height: 84px;
+    column-gap: 2rem;
+    min-height: 84px;
   }
   .brand {
+    grid-area: brand;
     font-size: 17px;
     text-decoration: none;
-    flex-shrink: 0;
   }
   .primary {
-    margin-left: auto;
+    grid-area: nav;
+    justify-self: end;
+    min-width: 0;
   }
   .primary ul {
     display: flex;
@@ -113,6 +88,8 @@ const path = Astro.url.pathname;
     padding: 0;
   }
   .primary a {
+    display: inline-block;
+    white-space: nowrap;
     text-decoration: none;
     font-weight: 400;
     font-size: 0.95rem;
@@ -125,79 +102,59 @@ const path = Astro.url.pathname;
     border-color: var(--teal);
     color: var(--teal);
   }
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
   .book {
+    grid-area: book;
+    justify-self: end;
     padding: 0.75em 1.3em;
     font-size: 0.92rem;
-  }
-  .menu-toggle {
-    display: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1.5px solid var(--line);
-    background: transparent;
-    cursor: pointer;
-    position: relative;
-  }
-  .burger,
-  .burger::before,
-  .burger::after {
-    position: absolute;
-    left: 50%;
-    width: 18px;
-    height: 1.5px;
-    background: var(--teal);
-    transform: translateX(-50%);
-    content: '';
-  }
-  .burger {
-    top: 50%;
-  }
-  .burger::before {
-    top: -6px;
-  }
-  .burger::after {
-    top: 6px;
-  }
-  .mobile-nav ul {
-    list-style: none;
-    margin: 0;
-    padding: 1rem var(--gutter) 2rem;
-    display: grid;
-    gap: 0.4rem;
-  }
-  .mobile-nav a:not(.btn) {
-    display: block;
-    padding: 0.7rem 0;
-    font-family: var(--font-display);
-    font-size: 1.4rem;
-    color: var(--teal);
-    text-decoration: none;
-    border-bottom: 1px solid var(--line);
-  }
-  .mobile-nav .btn {
-    margin-top: 1rem;
+    white-space: nowrap;
   }
 
+  /* Narrower screens: categories move to their own row under the logo. */
   @media (max-width: 1080px) {
+    .bar {
+      grid-template-columns: auto auto;
+      grid-template-areas:
+        'brand book'
+        'nav nav';
+      justify-content: space-between;
+      min-height: 0;
+      padding-top: 14px;
+      row-gap: 6px;
+    }
     .primary {
+      justify-self: stretch;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      border-top: 1px solid var(--line);
+    }
+    .primary::-webkit-scrollbar {
       display: none;
     }
-    .actions {
-      margin-left: auto;
+    .primary ul {
+      justify-content: space-between;
+      gap: 1.4rem;
+      padding-block: 0.35rem;
+      min-width: max-content;
     }
-    .menu-toggle {
-      display: inline-block;
+    .primary a {
+      font-size: 0.9rem;
     }
   }
-  @media (max-width: 520px) {
+  @media (max-width: 760px) {
+    .primary ul {
+      justify-content: flex-start;
+    }
+  }
+  @media (max-width: 420px) {
+    .brand {
+      font-size: 15px;
+    }
     .book {
-      display: none;
+      padding: 0.65em 1em;
+      font-size: 0.85rem;
     }
   }
 </style>
