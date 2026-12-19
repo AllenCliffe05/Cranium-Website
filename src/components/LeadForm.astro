@@ -1,0 +1,303 @@
+---
+// One form component for every enquiry on the site.
+// Phase 1–2: front end only. On submit it shows a thank-you message and sends nothing.
+// Later phase: each submission is posted to one lead endpoint, which creates an item on the
+// right monday.com board (by `kind`) and routes it by region. A POPIA review comes first.
+
+type Field =
+  | 'name'
+  | 'email'
+  | 'phone'
+  | 'organisation'
+  | 'role'
+  | 'country'
+  | 'region'
+  | 'facility'
+  | 'rooms'
+  | 'timeline'
+  | 'stage'
+  | 'date'
+  | 'territory'
+  | 'company-type'
+  | 'experience'
+  | 'website'
+  | 'products'
+  | 'message';
+
+interface Props {
+  kind: 'room-plan' | 'meeting' | 'distributor' | 'contact' | 'interest' | 'quote' | 'documents' | 'swatches';
+  submitLabel?: string;
+  fields?: Field[];
+  context?: string; // e.g. product or space name, stored with the lead
+  dark?: boolean;
+}
+
+const defaults: Record<Props['kind'], Field[]> = {
+  'room-plan': ['name', 'email', 'organisation', 'country', 'facility', 'rooms', 'timeline', 'message'],
+  meeting: ['name', 'email', 'phone', 'organisation', 'role', 'region', 'facility', 'stage', 'rooms', 'timeline', 'date', 'message'],
+  distributor: ['name', 'email', 'phone', 'organisation', 'website', 'country', 'territory', 'company-type', 'experience', 'message'],
+  contact: ['name', 'email', 'phone', 'organisation', 'region', 'message'],
+  interest: ['name', 'email', 'organisation', 'country'],
+  quote: ['name', 'email', 'phone', 'organisation', 'country', 'products', 'timeline', 'message'],
+  documents: ['name', 'email', 'organisation', 'role', 'products', 'message'],
+  swatches: ['name', 'email', 'organisation', 'country', 'message'],
+};
+
+const { kind, submitLabel = 'Send', fields = defaults[kind], context = '', dark = false } = Astro.props;
+const id = `f-${kind}-${Math.random().toString(36).slice(2, 7)}`;
+const has = (f: Field) => fields.includes(f);
+---
+
+<form class:list={['lead-form', { dark }]} data-lead-form data-kind={kind} novalidate>
+  <input type="hidden" name="form" value={kind} />
+  <input type="hidden" name="context" value={context} />
+
+  <div class="grid">
+    {has('name') && <label>Name<input id={`${id}-name`} name="name" autocomplete="name" required /></label>}
+    {has('email') && <label>Work email<input id={`${id}-email`} name="email" type="email" autocomplete="email" required /></label>}
+    {has('phone') && <label>Phone or WhatsApp<input id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" /></label>}
+    {has('organisation') && <label>Organisation<input id={`${id}-org`} name="organisation" autocomplete="organization" /></label>}
+    {
+      has('role') && (
+        <label>
+          Your role
+          <select id={`${id}-role`} name="role">
+            <option value="">Select</option>
+            <option>Architect or interior designer</option>
+            <option>Clinician or clinical lead</option>
+            <option>Estates or facilities</option>
+            <option>Procurement</option>
+            <option>Distributor or dealer</option>
+            <option>Other</option>
+          </select>
+        </label>
+      )
+    }
+    {has('website') && <label>Company website<input id={`${id}-web`} name="website" type="url" placeholder="https://" /></label>}
+    {has('country') && <label>Country<input id={`${id}-country`} name="country" autocomplete="country-name" /></label>}
+    {
+      has('region') && (
+        <label>
+          Region
+          <select id={`${id}-region`} name="region">
+            <option value="">Select</option>
+            <option>South Africa</option>
+            <option>Rest of Africa</option>
+            <option>Middle East (GCC)</option>
+            <option>United Kingdom and Europe</option>
+            <option>Australia and New Zealand</option>
+            <option>Americas</option>
+            <option>Other</option>
+          </select>
+        </label>
+      )
+    }
+    {
+      has('facility') && (
+        <label>
+          Facility type
+          <select id={`${id}-facility`} name="facility">
+            <option value="">Select</option>
+            <option>Acute psychiatric</option>
+            <option>Residential or long-stay mental health</option>
+            <option>Child and adolescent</option>
+            <option>Addiction and rehabilitation</option>
+            <option>Autism and sensory</option>
+            <option>Correctional</option>
+            <option>Emergency or general healthcare</option>
+            <option>Other</option>
+          </select>
+        </label>
+      )
+    }
+    {
+      has('stage') && (
+        <label>
+          Project stage
+          <select id={`${id}-stage`} name="stage">
+            <option value="">Select</option>
+            <option>Early planning</option>
+            <option>Design and specification</option>
+            <option>Tender or procurement</option>
+            <option>Ready to order</option>
+            <option>Replacing existing furniture</option>
+          </select>
+        </label>
+      )
+    }
+    {has('rooms') && <label>Number of beds or rooms<input id={`${id}-rooms`} name="rooms" inputmode="numeric" /></label>}
+    {
+      has('timeline') && (
+        <label>
+          Timeline
+          <select id={`${id}-timeline`} name="timeline">
+            <option value="">Select</option>
+            <option>Within 3 months</option>
+            <option>3 to 6 months</option>
+            <option>6 to 12 months</option>
+            <option>Still planning</option>
+          </select>
+        </label>
+      )
+    }
+    {
+      has('date') && (
+        <label>
+          Preferred date for the meeting
+          <input id={`${id}-date`} name="date" type="date" />
+        </label>
+      )
+    }
+    {has('territory') && <label>Territory you would like to cover<input id={`${id}-territory`} name="territory" /></label>}
+    {
+      has('company-type') && (
+        <label>
+          Type of business
+          <select id={`${id}-ctype`} name="companyType">
+            <option value="">Select</option>
+            <option>Healthcare furniture distributor</option>
+            <option>Contract furniture dealer</option>
+            <option>Medical equipment supplier</option>
+            <option>Interior fit-out contractor</option>
+            <option>Other</option>
+          </select>
+        </label>
+      )
+    }
+    {
+      has('experience') && (
+        <label>
+          Experience in mental health or secure environments
+          <select id={`${id}-exp`} name="experience">
+            <option value="">Select</option>
+            <option>We already supply this sector</option>
+            <option>We supply healthcare, not mental health</option>
+            <option>New to the sector</option>
+          </select>
+        </label>
+      )
+    }
+    {
+      has('products') && (
+        <label class="wide">
+          Products or documents you need
+          <input id={`${id}-products`} name="products" value={context} />
+        </label>
+      )
+    }
+    {
+      has('message') && (
+        <label class="wide">
+          {kind === 'distributor' ? 'Tell us about your business and customers' : 'Anything else we should know?'}
+          <textarea id={`${id}-msg`} name="message" rows="3" />
+        </label>
+      )
+    }
+  </div>
+
+  <label class="check">
+    <input id={`${id}-consent`} type="checkbox" name="consent" required />
+    <span>I agree that Cranium may use these details to respond to this request, in line with the{' '}<a href="/privacy/">privacy notice</a>.</span>
+  </label>
+
+  <p class="error" data-error hidden>Please add your name, a valid email and your consent.</p>
+  <button class="btn btn-primary" type="submit">{submitLabel}</button>
+  <p class="thanks" data-thanks hidden role="status">
+    Thank you. This is a design preview, so nothing was sent. On the live site this request goes straight to our team.
+  </p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const err = form.querySelector<HTMLElement>('[data-error]');
+      if (!form.checkValidity()) {
+        if (err) err.hidden = false;
+        return;
+      }
+      if (err) err.hidden = true;
+      // TODO (later phase): POST new FormData(form) to the lead endpoint (monday.com).
+      form.querySelector<HTMLElement>('[data-thanks]')!.hidden = false;
+      form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = true;
+    });
+  });
+</script>
+
+<style>
+  .lead-form {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: var(--radius-lg);
+    padding: clamp(24px, 3.5vw, 44px);
+    display: grid;
+    gap: 1rem;
+  }
+  .lead-form.dark {
+    box-shadow: none;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+  label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--muted);
+    min-width: 0;
+  }
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    padding: 0.75em 0.9em;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--white);
+  }
+  .check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.82rem;
+    font-weight: 300;
+  }
+  .check input {
+    margin-top: 0.25rem;
+    accent-color: var(--teal);
+  }
+  .error {
+    color: #a3412b;
+    font-size: 0.88rem;
+    margin: 0;
+  }
+  .btn {
+    justify-content: center;
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .thanks {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--teal);
+    background: var(--mint-soft);
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-sm);
+  }
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

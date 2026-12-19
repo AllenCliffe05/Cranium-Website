@@ -1,0 +1,7 @@
+# Preview build: keep the site out of search engines until launch.
+# At launch, replace with:
+#   User-agent: *
+#   Allow: /
+#   Sitemap: https://www.craniumsa.co.za/sitemap.xml
+User-agent: *
+Disallow: /

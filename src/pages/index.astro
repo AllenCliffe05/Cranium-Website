@@ -1,0 +1,1087 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site, pillars, sectors, plasticColours, bookMeetingHref } from '../data/site';
+import { categories, products, productsInCategory } from '../data/products';
+import ProductCard from '../components/ProductCard.astro';
+import SuppliedMap from '../components/SuppliedMap.astro';
+import { spaces, comingSoon } from '../data/spaces';
+
+const title = 'Anti-ligature furniture for mental health spaces | Cranium Healing Spaces';
+const description =
+  'Cranium designs and manufactures safe, durable anti-ligature furniture for mental health, behavioural health and secure care environments, made to feel like care, not containment.';
+// Hero visual. Replace heroVideo with e.g. '/video/calmadillo-loop.mp4' once the film exists.
+const heroImage = '/images/rooms/hero-calmadillo-lounge.webp';
+const heroVideo: string | null = null;
+const [featuredSpace, ...otherSpaces] = spaces.slice(0, 5);
+const icons = ['cr-bd2', 'cr-ca', 'cr-tuc', 'cr-mdl-cnr', 'cr-obc2-n', 'cr-drt-h', 'securasack', 'cr-wrd-2']
+  .map((s) => products[s])
+  .filter(Boolean);
+---
+
+<BaseLayout title={title} description={description} overlayHeader>
+  <!-- HERO: full-screen, slow-moving visual (Moooi-style).
+       Interim: a slow zoom on the catalogue image. To use film later, set heroVideo
+       to a short silent looping MP4/WebM; the image then becomes its poster and fallback. -->
+  <section class="hero" data-hero>
+    <div class="hero-media">
+      {
+        heroVideo ? (
+          <video class="hero-film" autoplay muted loop playsinline poster={heroImage} preload="metadata" aria-hidden="true">
+            <source src={heroVideo} type={heroVideo.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+          </video>
+        ) : (
+          <img
+            class="hero-still"
+            src={heroImage}
+            alt="Calmadillo therapeutic rocking chair and side table in a calm, sunlit room"
+            width="1446"
+            height="824"
+            fetchpriority="high"
+          />
+        )
+      }
+      <div class="hero-shade" aria-hidden="true"></div>
+    </div>
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Cranium Healing Spaces</span>
+        <h1 class="lower">Healing spaces,<br />safe by design.</h1>
+        <p class="lede">{site.brandLine}</p>
+        <div class="hero-ctas">
+          <a class="btn btn-light" href="/spaces/">Explore spaces <Icon name="arrow" size={18} /></a>
+          <a class="btn btn-outline-light" href={bookMeetingHref}>Book a meeting</a>
+        </div>
+      </div>
+      <a class="hero-tag" href="/products/calmadillo/">
+        <span>Calmadillo Range</span>
+        <small>A calming unit for de-escalation</small>
+        <Icon name="arrow" size={16} />
+      </a>
+    </div>
+    {
+      heroVideo && (
+        <button class="hero-pause" type="button" data-hero-pause aria-pressed="false">
+          Pause film
+        </button>
+      )
+    }
+  </section>
+
+  <!-- FACTS -->
+  <section class="facts">
+    <ul class="wrap hero-facts">
+      <li><strong>Since {site.founded}</strong><span>Specialist in behavioural and psychiatric care</span></li>
+      <li><strong>Made in-house</strong><span>Designed and manufactured in South Africa</span></li>
+      <li><strong>8 ranges</strong><span>To specify a complete care environment</span></li>
+    </ul>
+  </section>
+
+  <!-- STATEMENT -->
+  <section class="statement">
+    <div class="wrap statement-grid" data-reveal>
+      <p class="statement-big lower">
+        Every piece of furniture plays a role. In high-risk care, that role is non-negotiable.
+      </p>
+      <div>
+        <p>
+          Psychiatric wards, mental health units, correctional facilities and residential care share the same gaps:
+          ligature points go unaddressed, surfaces fail under infection control protocols, and furniture that looks
+          solid on a specification sheet fails under the stress these spaces produce.
+        </p>
+        <p><strong>Cranium was founded to close that gap,</strong> without making anyone feel like a subject of containment.</p>
+        <a class="link-arrow" href="/about/">Our story <Icon name="arrow" size={16} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLARS -->
+  <section class="section pillars">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">Mindfully designed, engineered for safety</span>
+        <h2 class="lower">Safe enough for the highest-risk care. Calm enough to help people heal.</h2>
+      </div>
+      <div class="pillar-grid">
+        {
+          pillars.map((p, i) => (
+            <article class="pillar" data-reveal style={`transition-delay:${i * 80}ms`}>
+              <span class="pillar-icon">
+                <Icon name={p.icon as 'shield'} size={30} />
+              </span>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SPACES -->
+  <section class="section spaces" id="spaces">
+    <div class="wrap">
+      <div class="section-head split" data-reveal>
+        <div>
+          <span class="eyebrow">Spaces</span>
+          <h2 class="lower">Start with the room.</h2>
+        </div>
+        <p class="lede">
+          Every space in a care facility carries different risks and a different mood. Explore complete rooms, the
+          risks we design out, and the Cranium pieces that belong in each.
+        </p>
+      </div>
+
+      <div class="space-grid">
+        <a class="space-card featured" href={`/spaces/${featuredSpace.slug}/`} data-reveal>
+          <img src={featuredSpace.image} alt="" loading="lazy" />
+          <div class="space-info">
+            <h3>{featuredSpace.name}</h3>
+            <p>{featuredSpace.short}</p>
+            <span class="go">Explore <Icon name="arrow" size={16} /></span>
+          </div>
+        </a>
+        {
+          otherSpaces.map((s) => (
+            <a class="space-card" href={`/spaces/${s.slug}/`} data-reveal>
+              <img src={s.image} alt="" loading="lazy" />
+              <div class="space-info">
+                <h3>{s.name}</h3>
+                <span class="go">
+                  Explore <Icon name="arrow" size={16} />
+                </span>
+              </div>
+            </a>
+          ))
+        }
+        <a class="space-card plan-tile" href={bookMeetingHref} data-reveal>
+          <div class="space-info">
+            <h3>Planning a whole facility?</h3>
+            <p>We’ll help you specify every room.</p>
+            <span class="go">Book a meeting <Icon name="arrow" size={16} /></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARE NOT CONTAINMENT -->
+  <section class="section care">
+    <div class="wrap care-grid">
+      <div class="care-media" data-reveal>
+        <img src="/images/rooms/bedroom-wardrobe.webp" alt="Natura wardrobe and bedside locker in a residential bedroom with botanical wallpaper" loading="lazy" />
+        <img class="care-inset" src="/images/rooms/bedroom-natura-locker.webp" alt="" loading="lazy" />
+      </div>
+      <div class="care-copy" data-reveal>
+        <span class="eyebrow">Design philosophy</span>
+        <h2 class="lower">Care, not containment.</h2>
+        <p>
+          Every Cranium product starts with an honest account of the environment it will enter: the ligature points to
+          reduce, the stash cavities to seal, and the surfaces that must hold up under institutional cleaning and
+          deliberate stress.
+        </p>
+        <p>
+          Design works outward from there. Nature-inspired forms, muted palettes drawn from the natural world and
+          seamless construction create rooms that feel considered and calm, meeting the therapeutic brief alongside
+          the safety one.
+        </p>
+        <div class="swatches" aria-label="A selection of Cranium plastic colours">
+          {plasticColours.slice(0, 8).map((c) => <span style={`--c:${c.hex}`} title={`${c.name} (${c.code})`} />)}
+        </div>
+        <a class="link-arrow" href="/resources/colours/">See the colour and finish guide <Icon name="arrow" size={16} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP BY CATEGORY -->
+  <section class="section cats">
+    <div class="wrap">
+      <div class="section-head split" data-reveal>
+        <div>
+          <span class="eyebrow">Browse by category</span>
+          <h2 class="lower">Find the piece you need.</h2>
+        </div>
+        <a class="btn btn-ghost" href="/products/">View all products</a>
+      </div>
+      <div class="cat-grid">
+        {
+          categories.map((c) => (
+            <a class="cat-tile" href={`/products/?category=${c.slug}`} data-reveal>
+              <span class="cat-img"><img src={c.image} alt="" loading="lazy" /></span>
+              <span class="cat-name">{c.name}</span>
+              <small>{productsInCategory(c.slug).length} products</small>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ICONS -->
+  <section class="section icons">
+    <div class="wrap">
+      <div class="section-head split" data-reveal>
+        <div>
+          <span class="eyebrow">Cranium icons</span>
+          <h2 class="lower">The pieces facilities specify most.</h2>
+        </div>
+        <p class="lede">Proven across psychiatric wards, residential units and secure care.</p>
+      </div>
+      <div class="icon-grid">
+        {icons.map((p) => <ProductCard product={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- MADE IN-HOUSE -->
+  <section class="section made">
+    <div class="wrap made-grid">
+      <div data-reveal>
+        <span class="eyebrow">Made in South Africa</span>
+        <h2 class="lower">Designed for these environments. Made by us.</h2>
+        <p class="lede">
+          When Cranium was founded in {site.founded}, no specialist furniture supplier existed for behavioural and
+          psychiatric care in the region. We built one, and we still make every product ourselves.
+        </p>
+        <a class="btn btn-light" href="/about/">Visit our factory</a>
+      </div>
+      <ol class="process" data-reveal>
+        <li><span>01</span>Concept and clinical brief</li>
+        <li><span>02</span>Prototyping</li>
+        <li><span>03</span>Rotomoulding</li>
+        <li><span>04</span>Upholstery</li>
+        <li><span>05</span>Quality control</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SECTORS + PROJECT STORY -->
+  <section class="section sectors">
+    <div class="wrap sectors-grid">
+      <div data-reveal>
+        <span class="eyebrow">Who we work with</span>
+        <h2 class="lower">Built for the places that need it most.</h2>
+        <ul class="sector-list">
+          {sectors.map((s) => <li><a href={`/sectors/${s.slug}/`}><Icon name="check" size={18} />{s.name}<Icon name="arrow" size={16} /></a></li>)}
+        </ul>
+      </div>
+      <article class="story" data-reveal>
+        <img src="/images/rooms/lounge-taper.webp" alt="" loading="lazy" />
+        <div class="story-body">
+          <span class="flag">Content needed: first case study</span>
+          <h3>Project story</h3>
+          <p>
+            A real Cranium installation goes here: the facility type, the brief, the products used, and a short quote
+            from the client, published with their permission.
+          </p>
+          <a class="link-arrow" href="/projects/">See projects <Icon name="arrow" size={16} /></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- WHERE WE SUPPLY -->
+  <SuppliedMap tint />
+
+  <!-- COMING SOON -->
+  <section class="section soon">
+    <div class="wrap">
+      <div class="section-head split" data-reveal>
+        <div>
+          <span class="eyebrow">Coming soon</span>
+          <h2 class="lower">New in the studio.</h2>
+        </div>
+        <p class="lede">A first look at products in development. Register your interest to hear first when they launch.</p>
+      </div>
+      <div class="soon-grid">
+        {
+          comingSoon.slice(0, 4).map((c) => (
+            <article class="soon-card" data-reveal>
+              <div class="soon-img">
+                <img src={c.image} alt="" loading="lazy" />
+                <span class="soon-badge">In development</span>
+              </div>
+              <h3>{c.name}</h3>
+              <p>{c.note}</p>
+            </article>
+          ))
+        }
+      </div>
+      <div class="center" data-reveal>
+        <a class="btn btn-ghost" href="/products/coming-soon/">See everything coming soon</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="wrap cta-inner" data-reveal>
+      <div>
+        <h2 class="lower">Tell us about your space.</h2>
+        <p>
+          Planning a new unit or refurbishing a ward? Book a meeting with our team, or ask about distributing Cranium in
+          your region.
+        </p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-light" href={bookMeetingHref}><Icon name="calendar" size={18} /> Book a meeting</a>
+        <a class="btn btn-mint" href="/partner/"><Icon name="globe" size={18} /> Partner with us</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Film controls (only present when a hero video is set): pause button, and respect reduced motion.
+  const film = document.querySelector<HTMLVideoElement>('.hero-film');
+  const pause = document.querySelector<HTMLButtonElement>('[data-hero-pause]');
+  if (film) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) film.pause();
+    pause?.addEventListener('click', () => {
+      const paused = film.paused;
+      paused ? film.play() : film.pause();
+      pause.setAttribute('aria-pressed', String(!paused));
+      pause.textContent = paused ? 'Pause film' : 'Play film';
+    });
+  }
+</script>
+
+<style>
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: min(100svh, 980px);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    color: var(--white);
+    background: var(--teal-deep);
+  }
+  .hero-media {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-still,
+  .hero-film {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 45% 60%;
+  }
+  /* Slow, barely-there drift: a gentle zoom and pan over 28s, back and forth. */
+  .hero-still {
+    transform-origin: 60% 55%;
+    animation: drift 28s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from {
+      transform: scale(1.02) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.12) translate3d(-1.5%, -1%, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-still {
+      animation: none;
+      transform: scale(1.04);
+    }
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(20, 40, 48, 0.62) 0%, rgba(20, 40, 48, 0.28) 45%, rgba(20, 40, 48, 0) 75%),
+      linear-gradient(0deg, rgba(20, 40, 48, 0.45) 0%, rgba(20, 40, 48, 0) 40%);
+  }
+  .hero-inner {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    padding-top: 160px;
+    padding-bottom: clamp(48px, 7vw, 96px);
+  }
+  .hero-copy {
+    max-width: 640px;
+  }
+  .hero .eyebrow {
+    color: var(--mint);
+  }
+  .hero h1 {
+    color: var(--white);
+    font-weight: 500;
+    font-size: clamp(2.8rem, 6.4vw, 5.6rem);
+    line-height: 1.02;
+    margin-bottom: 0.35em;
+  }
+  .hero .lede {
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 34em;
+  }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+  .btn-outline-light {
+    color: var(--white);
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    background: transparent;
+  }
+  .btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .hero-tag {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem;
+    align-items: center;
+    padding: 0.9rem 1.2rem;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--teal);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .hero-tag small {
+    grid-column: 1;
+    font-weight: 300;
+    color: var(--muted);
+  }
+  .hero-tag :global(svg) {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+  .hero-pause {
+    position: absolute;
+    right: var(--gutter);
+    top: 140px;
+    padding: 0.4em 0.9em;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--white);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .facts {
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-facts {
+    list-style: none;
+    margin: 0 auto;
+    padding-block: 1.8rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+  .hero-facts li {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .hero-facts strong {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--teal);
+  }
+
+  /* STATEMENT */
+  .statement {
+    background: var(--mint);
+    padding-block: clamp(64px, 8vw, 110px);
+  }
+  .statement-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: end;
+  }
+  .statement-big {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+    line-height: 1.2;
+    color: var(--teal-deep);
+    margin: 0;
+  }
+  .statement p:not(.statement-big) {
+    color: var(--teal-deep);
+  }
+
+  /* SECTION HEAD */
+  .section-head {
+    margin-bottom: clamp(40px, 5vw, 64px);
+    max-width: 46rem;
+  }
+  .section-head.split {
+    max-width: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .section-head.split .lede {
+    max-width: 30rem;
+    margin: 0;
+  }
+  .section-head h2 {
+    margin: 0;
+  }
+
+  /* PILLARS */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+  }
+  .pillar {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 2rem 1.7rem;
+  }
+  .pillar-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--mint-soft);
+    color: var(--teal);
+    margin-bottom: 1.4rem;
+  }
+  .pillar p {
+    color: var(--muted);
+    font-size: 0.96rem;
+    margin: 0;
+  }
+
+  /* SPACES */
+  .spaces {
+    background: var(--stone);
+  }
+  .space-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 260px;
+    gap: 1rem;
+  }
+  .space-card {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--white);
+    isolation: isolate;
+  }
+  .space-card.featured {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .space-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    transition: transform 0.8s ease;
+  }
+  .space-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(35, 66, 78, 0) 40%, rgba(35, 66, 78, 0.78) 100%);
+  }
+  .plan-tile {
+    background: var(--teal);
+  }
+  .plan-tile::after {
+    display: none;
+  }
+  .plan-tile p {
+    font-size: 0.92rem;
+  }
+  .space-card:hover img {
+    transform: scale(1.04);
+  }
+  .space-info {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 1.4rem 1.5rem;
+  }
+  .space-info h3 {
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 0.55rem;
+    font-size: 1.2rem;
+  }
+  .featured .space-info h3 {
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+    font-weight: 500;
+  }
+  .featured .space-info {
+    padding: 2rem 2.2rem;
+  }
+  .space-info p {
+    max-width: 26em;
+    margin-bottom: 0.8rem;
+    opacity: 0.92;
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 400;
+    opacity: 0.9;
+  }
+
+  /* CARE */
+  .care-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(40px, 7vw, 110px);
+    align-items: center;
+  }
+  .care-media {
+    position: relative;
+    padding-bottom: 12%;
+  }
+  .care-media > img:first-child {
+    width: 82%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 200px 200px var(--radius-lg) var(--radius-lg);
+  }
+  .care-inset {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 46%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    border: 8px solid var(--paper);
+  }
+  .swatches {
+    display: flex;
+    gap: 0.5rem;
+    margin: 2rem 0 1.6rem;
+  }
+  .swatches span {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow:
+      inset 0 -3px 6px rgba(0, 0, 0, 0.12),
+      0 4px 10px -4px rgba(0, 0, 0, 0.3);
+  }
+
+  /* RANGES */
+  .ranges {
+    padding-top: 0;
+  }
+  .range-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.4rem 1.4rem;
+  }
+  .range-card {
+    text-decoration: none;
+    color: inherit;
+  }
+  .range-img {
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 1.2rem;
+  }
+  .range-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s ease;
+  }
+  .range-card:hover img {
+    transform: scale(1.04);
+  }
+  .range-card h3 {
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+  }
+  .range-card p {
+    color: var(--muted);
+    font-size: 0.96rem;
+  }
+
+  /* MADE */
+  .made {
+    background: var(--teal);
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .made h2 {
+    color: var(--white);
+  }
+  .made .eyebrow {
+    color: var(--mint);
+  }
+  .made .lede {
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: 2rem;
+  }
+  .made-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(40px, 7vw, 110px);
+    align-items: center;
+  }
+  .process {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .process li {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.15rem 1.5rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--white);
+  }
+  .process span {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    color: var(--mint);
+    letter-spacing: 0.1em;
+  }
+
+  /* SECTORS */
+  .sectors-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(40px, 7vw, 110px);
+    align-items: center;
+  }
+  .sector-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.6rem 0 0;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .sector-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+  }
+  .sector-list :global(svg) {
+    color: var(--teal);
+    flex-shrink: 0;
+  }
+  .story {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .story img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .story-body {
+    padding: 2rem 2.2rem 2.4rem;
+  }
+  .story-body .flag {
+    margin-bottom: 1rem;
+  }
+  .story-body p {
+    color: var(--muted);
+  }
+
+  /* COMING SOON */
+  .soon {
+    background: var(--stone);
+  }
+  .soon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.4rem;
+  }
+  .soon-img {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 1;
+    margin-bottom: 1.1rem;
+  }
+  .soon-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .soon-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 0.35em 0.85em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--teal);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  .soon-card h3 {
+    margin-bottom: 0.3rem;
+  }
+  .soon-card p {
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  .center {
+    text-align: center;
+    margin-top: 2.6rem;
+  }
+
+  /* RESOURCES */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: clamp(40px, 7vw, 110px);
+    align-items: center;
+  }
+  .resources .lede {
+    margin-bottom: 2rem;
+  }
+  .resource-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 0.8rem 2rem;
+  }
+  .resource-list li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.05rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .resource-list li:last-child {
+    border-bottom: 0;
+  }
+  .r-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--mint-soft);
+    color: var(--teal);
+    flex-shrink: 0;
+  }
+  .r-title {
+    display: grid;
+    flex: 1;
+    font-weight: 400;
+  }
+  .r-title small {
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.82rem;
+  }
+  .r-status {
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.4em 0.9em;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .r-status.available {
+    background: var(--teal);
+    color: var(--white);
+  }
+  .r-status.on-request {
+    background: var(--mint);
+    color: var(--teal-deep);
+  }
+  .r-status.in-preparation {
+    background: var(--stone);
+    color: var(--muted);
+  }
+
+  /* CTA */
+  .cta {
+    padding-bottom: var(--section);
+  }
+  .cta-inner {
+    background: var(--teal);
+    border-radius: var(--radius-lg);
+    padding: clamp(40px, 6vw, 80px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    background-image: radial-gradient(circle at 100% 0%, rgba(189, 219, 201, 0.35), transparent 50%);
+  }
+  .cta h2 {
+    color: var(--white);
+  }
+  .cta p {
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 34rem;
+    margin: 0;
+  }
+  .cta-actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 1080px) {
+    .pillar-grid,
+    .soon-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .space-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 860px) {
+    .statement-grid,
+    .care-grid,
+    .made-grid,
+    .sectors-grid,
+    .resources-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .hero-still {
+      object-position: 30% 55%;
+    }
+    .hero-shade {
+      background: linear-gradient(0deg, rgba(20, 40, 48, 0.75) 0%, rgba(20, 40, 48, 0.35) 55%, rgba(20, 40, 48, 0.1) 100%);
+    }
+    .range-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .pillar-grid,
+    .soon-grid,
+    .range-grid {
+      grid-template-columns: 1fr;
+    }
+    .space-grid {
+      grid-template-columns: 1fr;
+      grid-auto-rows: 220px;
+    }
+    .space-card.featured {
+      grid-column: auto;
+      grid-row: span 2;
+    }
+    .hero-facts {
+      grid-template-columns: 1fr;
+    }
+    .hero-tag {
+      display: none;
+    }
+  }
+  /* CATEGORIES */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+  .cat-tile {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.2rem 1.2rem 1.4rem;
+    background: var(--white);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: var(--ink);
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  .cat-tile:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+  .cat-img {
+    display: block;
+    height: 170px;
+    margin-bottom: 0.8rem;
+  }
+  .cat-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .cat-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--teal);
+  }
+  .cat-tile small {
+    color: var(--muted);
+  }
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.4rem;
+  }
+  .sector-list a {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+  .sector-list a :global(svg:last-child) {
+    margin-left: auto;
+    opacity: 0.4;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .sector-list a:hover :global(svg:last-child) {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+  @media (max-width: 1000px) {
+    .cat-grid, .icon-grid, .range-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .cat-img { height: 120px; }
+    .cat-grid { gap: 0.6rem; }
+    .icon-grid, .range-grid { grid-template-columns: 1fr; }
+  }
+</style>

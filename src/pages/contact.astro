@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Contact Cranium and book a meeting with our team"
+  description="Book a meeting with the Cranium team, request a quotation or ask a question about anti-ligature furniture for mental health and secure care."
+>
+  <PageHero
+    eyebrow="Contact"
+    title="Let’s talk about your space."
+    lede="Book a meeting with our team to plan a project, or send a quick question. We reply to every enquiry."
+    crumbs={[{ label: 'Contact' }]}
+  >
+    <div slot="aside" class="direct">
+      <a href={site.phoneHref}><Icon name="phone" size={18} /> {site.phone}</a>
+      <a href={`mailto:${site.email}`}><Icon name="mail" size={18} /> {site.email}</a>
+      <span class="flag">Content needed: physical address and office hours</span>
+    </div>
+  </PageHero>
+
+  <section class="section tint" id="book-a-meeting">
+    <div class="wrap split-2">
+      <div>
+        <span class="eyebrow">Book a meeting</span>
+        <h2 class="lower">Plan your project with us.</h2>
+        <p>
+          Tell us about the facility and when suits you. A member of our sales team will confirm a time for a call,
+          video meeting or site visit.
+        </p>
+        <ul class="expect">
+          <li><Icon name="check" size={18} /> A walk-through of the products for each space</li>
+          <li><Icon name="check" size={18} /> Colour and layout suggestions</li>
+          <li><Icon name="check" size={18} /> A quotation with lead times and delivery options</li>
+        </ul>
+        <p class="small">Online calendar booking will be added in a later phase, linked to our CRM.</p>
+      </div>
+      <LeadForm kind="meeting" submitLabel="Request a meeting" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split-2">
+      <div>
+        <span class="eyebrow">General enquiries</span>
+        <h2 class="lower">Send us a message.</h2>
+        <p>For product questions, quotations, orders or after-sales support.</p>
+      </div>
+      <LeadForm kind="contact" submitLabel="Send message" />
+    </div>
+  </section>
+
+  <section class="section tint-mint">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Regional contacts</span>
+        <h2 class="lower">Working with you wherever you are.</h2>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <h3>South Africa and Africa</h3>
+          <p>{site.phone}<br />{site.email}</p>
+        </article>
+        <article class="card">
+          <h3>Middle East</h3>
+          <p>Contact details to follow.</p>
+          <span class="flag">Content needed</span>
+        </article>
+        <article class="card">
+          <h3>United Kingdom and Europe</h3>
+          <p>Contact details to follow.</p>
+          <span class="flag">Content needed</span>
+        </article>
+        <article class="card">
+          <h3>Other regions</h3>
+          <p>Contact our head office, or <a href="/partner/">ask about distributing Cranium</a>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .direct {
+    display: grid;
+    gap: 0.8rem;
+    align-content: start;
+  }
+  .direct a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.15rem;
+    color: var(--teal);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .direct .flag {
+    justify-self: start;
+  }
+  #book-a-meeting {
+    scroll-margin-top: 90px;
+  }
+  .expect {
+    list-style: none;
+    padding: 0;
+    margin: 1.4rem 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .expect li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+  }
+  .expect :global(svg) {
+    color: var(--teal);
+  }
+  .small {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .tint-mint .card a {
+    color: var(--teal);
+  }
+</style>

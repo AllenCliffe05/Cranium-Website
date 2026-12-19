@@ -1,0 +1,106 @@
+---
+import type { Product } from '../data/products';
+import { rangeBySlug, categoryFor } from '../data/products';
+interface Props {
+  product: Product;
+  compact?: boolean;
+}
+const { product: p, compact = false } = Astro.props;
+---
+
+<a class:list={['product', { compact }]} href={`/products/${p.range}/${p.slug}/`} data-range={p.range} data-category={categoryFor(p.slug)} data-spaces={p.spaces.join(' ')} data-materials={p.materials.join('|')}>
+  <div class="p-img">
+    <img src={p.image} alt={p.name} loading="lazy" />
+  </div>
+  <div class="p-body">
+    <span class="p-code">{p.code}</span>
+    <h4>{p.name}</h4>
+    {!compact && <p>{p.summary}</p>}
+    {
+      !compact && (
+        <ul>
+          {p.features.slice(0, 3).map((f) => (
+            <li>{f}</li>
+          ))}
+        </ul>
+      )
+    }
+    <span class="p-range">{rangeBySlug[p.range]?.name}</span>
+  </div>
+</a>
+
+<style>
+  .product {
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .product:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+  .p-img {
+    background: linear-gradient(180deg, #f3f1ec, #e9e5dd);
+    height: 250px;
+    padding: 1.6rem;
+  }
+  .compact .p-img {
+    height: 190px;
+    padding: 1.2rem;
+  }
+  .p-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  .p-body {
+    padding: 1.4rem 1.5rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .p-code {
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    opacity: 0.75;
+  }
+  h4 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0.25rem 0 0.5rem;
+  }
+  p {
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  li {
+    font-size: 0.76rem;
+    padding: 0.35em 0.8em;
+    border-radius: 999px;
+    background: var(--mint-soft);
+    color: var(--teal-deep);
+  }
+  .p-range {
+    margin-top: auto;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+</style>

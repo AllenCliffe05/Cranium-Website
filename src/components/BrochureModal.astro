@@ -1,0 +1,287 @@
+---
+// Brochure / welcome pack pop-up. Builds the mailing database.
+// Phase 1 prototype: the form shows a thank-you state but does not send data yet.
+// Phase 4 connects it to monday.com (CRM) and the email service, after a POPIA review.
+---
+
+<dialog class="brochure" data-brochure aria-labelledby="brochure-title">
+  <div class="panel">
+    <div class="art" aria-hidden="true">
+      <img src="/images/rooms/hero-calmadillo-lounge.webp" alt="" loading="lazy" />
+    </div>
+    <div class="body">
+      <button class="close" type="button" data-brochure-close aria-label="Close">×</button>
+
+      <div data-brochure-form-wrap>
+        <span class="eyebrow">Free download</span>
+        <h2 id="brochure-title">Would you like our catalogue in your inbox?</h2>
+        <p class="intro">
+          Choose the 2026 product catalogue, or a welcome pack with our catalogue and colour guide. We’ll email it to
+          you straight away.
+        </p>
+
+        <form data-brochure-form novalidate>
+          <fieldset class="choice">
+            <legend class="visually-hidden">What would you like?</legend>
+            <label><input type="radio" name="pack" value="catalogue" checked /> <span>Product catalogue</span></label>
+            <label><input type="radio" name="pack" value="welcome-pack" /> <span>Welcome pack</span></label>
+          </fieldset>
+
+          <div class="row">
+            <label>First name<input name="firstName" autocomplete="given-name" required /></label>
+            <label>Surname<input name="lastName" autocomplete="family-name" required /></label>
+          </div>
+          <label>Work email<input name="email" type="email" autocomplete="email" required /></label>
+          <div class="row">
+            <label>Organisation<input name="organisation" autocomplete="organization" /></label>
+            <label
+              >I am a…
+              <select name="role">
+                <option value="">Select</option>
+                <option>Architect or interior designer</option>
+                <option>Clinician or clinical lead</option>
+                <option>Estates or facilities</option>
+                <option>Procurement</option>
+                <option>Distributor or dealer</option>
+                <option>Other</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" name="consent" required />
+            <span
+              >I agree that Cranium may process my details to send this download, in line with the{' '}
+              <a href="/privacy/">privacy notice</a>.</span
+            >
+          </label>
+          <label class="check">
+            <input type="checkbox" name="marketing" />
+            <span>Send me occasional updates on new products and projects. I can unsubscribe at any time.</span>
+          </label>
+
+          <p class="error" data-brochure-error hidden>Please add your name, a valid email and your consent.</p>
+          <button class="btn btn-primary" type="submit">Email it to me</button>
+          <button class="later" type="button" data-brochure-close>No thanks, maybe later</button>
+        </form>
+      </div>
+
+      <div class="thanks" data-brochure-thanks hidden>
+        <span class="eyebrow">Thank you</span>
+        <h2>It’s on its way.</h2>
+        <p>
+          Check your inbox in the next few minutes. If you’d like to talk about a project, our team is happy to help.
+        </p>
+        <a class="btn btn-primary" href="/contact/#book-a-meeting">Book a meeting</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const KEY = 'cranium-brochure-dismissed';
+  const DAYS = 30;
+  const dialog = document.querySelector<HTMLDialogElement>('[data-brochure]');
+  const form = document.querySelector<HTMLFormElement>('[data-brochure-form]');
+
+  const recentlyDismissed = () => {
+    const t = Number(localStorage.getItem(KEY) || 0);
+    return Date.now() - t < DAYS * 86400000;
+  };
+  const open = () => {
+    if (dialog && !dialog.open) dialog.showModal();
+  };
+  const close = () => {
+    localStorage.setItem(KEY, String(Date.now()));
+    dialog?.close();
+  };
+
+  // Any element with data-open-brochure opens the pop-up on demand.
+  document.querySelectorAll('[data-open-brochure]').forEach((el) =>
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      open();
+    }),
+  );
+  document.querySelectorAll('[data-brochure-close]').forEach((el) => el.addEventListener('click', close));
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) close();
+  });
+  dialog?.addEventListener('cancel', () => localStorage.setItem(KEY, String(Date.now())));
+
+  // Show automatically once per 30 days: after 25 seconds, or when the visitor reaches 55% of the page.
+  const params = new URLSearchParams(location.search);
+  if (params.has('brochure')) open();
+  else if (!recentlyDismissed()) {
+    const timer = window.setTimeout(open, 25000);
+    const onScroll = () => {
+      const p = (window.scrollY + window.innerHeight) / document.body.scrollHeight;
+      if (p > 0.55) {
+        window.clearTimeout(timer);
+        window.removeEventListener('scroll', onScroll);
+        open();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const err = document.querySelector<HTMLElement>('[data-brochure-error]');
+    if (!form.checkValidity()) {
+      if (err) err.hidden = false;
+      return;
+    }
+    // TODO (Phase 4): POST to the lead endpoint that creates a monday.com item and sends the email.
+    localStorage.setItem(KEY, String(Date.now() + 365 * 86400000));
+    document.querySelector<HTMLElement>('[data-brochure-form-wrap]')!.hidden = true;
+    document.querySelector<HTMLElement>('[data-brochure-thanks]')!.hidden = false;
+  });
+</script>
+
+<style>
+  .brochure {
+    border: 0;
+    padding: 0;
+    border-radius: var(--radius-lg);
+    max-width: min(920px, calc(100% - 32px));
+    width: 100%;
+    background: var(--paper);
+    box-shadow: 0 40px 120px -30px rgba(20, 40, 48, 0.55);
+    color: var(--ink);
+  }
+  .brochure::backdrop {
+    background: rgba(35, 66, 78, 0.45);
+    backdrop-filter: blur(3px);
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+  }
+  .art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 22% 50%;
+  }
+  .body {
+    position: relative;
+    padding: clamp(28px, 4vw, 48px);
+  }
+  h2 {
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  }
+  .intro {
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--stone);
+    color: var(--teal);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  form {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  input:not([type='checkbox'], [type='radio']),
+  select {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    font-size: 0.98rem;
+    color: var(--ink);
+    padding: 0.7em 0.9em;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--white);
+  }
+  .choice {
+    display: flex;
+    gap: 0.6rem;
+    border: 0;
+    padding: 0;
+    margin: 0 0 0.2rem;
+  }
+  .choice label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75em 1em;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--white);
+    color: var(--teal);
+    cursor: pointer;
+  }
+  .choice input {
+    accent-color: var(--teal);
+  }
+  .choice label:has(input:checked) {
+    border-color: var(--teal);
+    background: var(--mint-soft);
+  }
+  .check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.8rem;
+    font-weight: 300;
+  }
+  .check input {
+    margin-top: 0.2rem;
+    accent-color: var(--teal);
+  }
+  .error {
+    color: #a3412b;
+    font-size: 0.85rem;
+    margin: 0;
+  }
+  form .btn {
+    justify-content: center;
+    margin-top: 0.4rem;
+  }
+  .later {
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 760px) {
+    .panel {
+      grid-template-columns: 1fr;
+    }
+    .art {
+      display: none;
+    }
+    .row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

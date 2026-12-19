@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import { bookMeetingHref } from '../data/site';
+interface Props {
+  title?: string;
+  body?: string;
+}
+const {
+  title = 'Tell us about your space.',
+  body = 'Planning a new unit or refurbishing a ward? Book a meeting with our team, or ask about distributing Cranium in your region.',
+} = Astro.props;
+---
+
+<section class="cta">
+  <div class="wrap cta-inner">
+    <div>
+      <h2 class="lower">{title}</h2>
+      <p>{body}</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-light" href={bookMeetingHref}><Icon name="calendar" size={18} /> Book a meeting</a>
+      <a class="btn btn-mint" href="/partner/"><Icon name="globe" size={18} /> Partner with us</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-block: var(--section);
+  }
+  .cta-inner {
+    background: var(--teal);
+    border-radius: var(--radius-lg);
+    padding: clamp(40px, 6vw, 80px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    background-image: radial-gradient(circle at 100% 0%, rgba(189, 219, 201, 0.35), transparent 50%);
+  }
+  h2 {
+    color: var(--white);
+  }
+  p {
+    color: rgba(255, 255, 255, 0.8);
+    max-width: 34rem;
+    margin: 0;
+  }
+  .cta-actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+</style>

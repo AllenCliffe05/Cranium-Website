@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductsNav from '../../components/ProductsNav.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { comingSoon, spaceBySlug } from '../../data/spaces';
+---
+
+<BaseLayout
+  title="Coming soon: new anti-ligature furniture in development | Cranium"
+  description="A first look at Cranium products in development for mental health, child and adolescent and correctional settings. Register your interest to hear first when they launch."
+>
+  <PageHero
+    eyebrow="Products / Coming soon"
+    title="New in the studio."
+    lede="A first look at the products we are developing now. Designs, dimensions and launch dates may change. Register your interest and we will let you know when each one is ready to specify."
+    crumbs={[{ label: 'Products', href: '/products/' }, { label: 'Coming soon' }]}
+  />
+  <ProductsNav active="coming-soon" />
+
+  <section class="section soon">
+    <div class="wrap list">
+      {
+        comingSoon.map((c, i) => (
+          <article class:list={['item', { flip: i % 2 === 1 }]} id={c.slug} data-reveal>
+            <div class="media">
+              <img src={c.image} alt={`${c.name}, concept render`} loading={i < 2 ? 'eager' : 'lazy'} />
+              <span class="badge">In development</span>
+            </div>
+            <div class="copy">
+              <h2 class="lower">{c.name}</h2>
+              <p class="lede">{c.note}</p>
+              <p class="for">
+                For:{' '}
+                {c.spaces.map((s, j) => (
+                  <>
+                    {j > 0 && ', '}
+                    <a href={`/spaces/${s}/`}>{spaceBySlug[s as keyof typeof spaceBySlug]?.name ?? s}</a>
+                  </>
+                ))}
+              </p>
+              <span class="flag">Content needed: expected launch window and key features</span>
+              <details>
+                <summary class="btn btn-ghost">Register your interest</summary>
+                <LeadForm kind="interest" context={c.name} submitLabel="Keep me posted" />
+              </details>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <CtaBand
+    title="Have a need we haven’t met yet?"
+    body="Much of our range began with a clinician or facility manager describing a problem. Tell us about yours."
+  />
+</BaseLayout>
+
+<style>
+  .list {
+    display: grid;
+    gap: clamp(56px, 8vw, 110px);
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+    scroll-margin-top: 120px;
+  }
+  .item > * {
+    min-width: 0;
+  }
+  .item.flip .media {
+    order: 2;
+  }
+  .media {
+    position: relative;
+  }
+  .media img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  .badge {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    padding: 0.35em 0.9em;
+    border-radius: 99px;
+    background: var(--white);
+    color: var(--teal);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  .copy h2 {
+    margin-bottom: 0.4em;
+  }
+  .for {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .for a {
+    color: var(--teal);
+  }
+  details {
+    margin-top: 1.4rem;
+  }
+  summary {
+    list-style: none;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] summary {
+    margin-bottom: 1.2rem;
+  }
+  @media (max-width: 860px) {
+    .item {
+      grid-template-columns: 1fr;
+    }
+    .item.flip .media {
+      order: 0;
+    }
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+// Cranium logo, traced from the vector artwork in the 2026 catalogue.
+// Inlined so it inherits the surrounding text colour.
+import mark from '../assets/brand/logo-mark.svg?raw';
+import word from '../assets/brand/logo-word.svg?raw';
+import stacked from '../assets/brand/logo-stacked.svg?raw';
+
+interface Props {
+  variant?: 'horizontal' | 'stacked' | 'mark';
+  class?: string;
+}
+const { variant = 'horizontal', class: className = '' } = Astro.props;
+---
+
+{
+  variant === 'stacked' ? (
+    <span class:list={['logo logo-stacked', className]} set:html={stacked} />
+  ) : variant === 'mark' ? (
+    <span class:list={['logo logo-mark', className]} set:html={mark} />
+  ) : (
+    <span class:list={['logo logo-horizontal', className]}>
+      <span class="logo-mark" set:html={mark} />
+      <span class="logo-word">
+        <span set:html={word} />
+        <span class="logo-tag">Healing Spaces</span>
+      </span>
+    </span>
+  )
+}
+
+<style>
+  .logo {
+    display: inline-flex;
+    color: inherit;
+    line-height: 0;
+  }
+  .logo :global(svg) {
+    height: 100%;
+    width: auto;
+    display: block;
+  }
+  .logo-horizontal {
+    align-items: center;
+    gap: 0.55em;
+    height: 2.6em;
+  }
+  .logo-horizontal .logo-mark {
+    height: 100%;
+    display: block;
+  }
+  .logo-word {
+    display: flex;
+    flex-direction: column;
+    gap: 0.32em;
+    height: 1.1em;
+  }
+  .logo-word > span:first-child {
+    height: 100%;
+    display: block;
+  }
+  .logo-tag {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.5em;
+    letter-spacing: 0.24em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .logo-stacked,
+  .logo-mark {
+    height: 100%;
+  }
+</style>

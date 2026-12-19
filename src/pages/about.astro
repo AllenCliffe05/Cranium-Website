@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site, pillars } from '../data/site';
+import SuppliedMap from '../components/SuppliedMap.astro';
+
+const features = [
+  ['Anti-ligature design', 'Rounded corners, no exposed anchor points and no protrusions reduce ligature risk and the opportunity for self-harm.'],
+  ['Anti-stash design', 'Sealed construction removes the crevices and cavities that create concealment risks in high-acuity care.'],
+  ['Impact resistance', 'Rotomoulded LLDPE produces a one-piece shell that holds up under deliberate stress and daily institutional use.'],
+  ['Waterproof surfaces', 'Non-porous, continuous shells are designed to withstand institutional cleaning chemicals.'],
+  ['Weighted stability', 'Products can be sand-filled or floor-anchored to prevent lifting, repositioning or use as a weapon.'],
+  ['Ergonomic design', 'Every form is considered for how it will be used, and misused, in high-acuity environments.'],
+];
+const steps = [
+  ['Concept and clinical brief', 'We start with the environment: the risks to design out and the people who will use the room.'],
+  ['Prototyping', 'Forms are prototyped and refined before tooling.'],
+  ['Rotomoulding', 'One-piece LLDPE shells are moulded without seams or joints.'],
+  ['Upholstery', 'Soft seating, cushions and mattresses are upholstered in institutional textiles.'],
+  ['Quality control', 'Every product is checked before it leaves our facility.'],
+];
+---
+
+<BaseLayout
+  title="About Cranium: specialist anti-ligature furniture, designed and made in South Africa"
+  description="Cranium Medical Products designs and manufactures furniture for psychiatric, behavioural health and secure care environments, made in-house in South Africa since 2018."
+>
+  <PageHero
+    eyebrow="About Cranium"
+    title="Designed for environments where every detail matters."
+    lede="The spaces where people recover carry real consequences. Furniture there has to remove risk without anyone feeling like a subject of containment. That tension is the brief we design to."
+    crumbs={[{ label: 'About' }]}
+    image="/images/rooms/lounge-arava.webp"
+    imageAlt="Arava seating in a calm, sunlit lounge"
+  />
+
+  <section class="section" id="story">
+    <div class="wrap split-2">
+      <div data-reveal>
+        <span class="eyebrow">Our story</span>
+        <h2 class="lower">A specialist, since {site.founded}.</h2>
+      </div>
+      <div class="prose" data-reveal>
+        <p>
+          When Cranium was founded in {site.founded}, there was no specialist furniture supplier for behavioural and
+          psychiatric care in the region. Facilities made do with domestic or office furniture that created ligature
+          points, hid contraband and failed under the stress these spaces produce.
+        </p>
+        <p>
+          We set out to close that gap. Today Cranium designs and manufactures eight ranges for mental health,
+          behavioural health, correctional and general healthcare settings, and supplies facilities in South Africa and
+          internationally.
+        </p>
+        <span class="flag">Content needed: founder story, milestones and team photo</span>
+      </div>
+    </div>
+  </section>
+
+  <SuppliedMap tint />
+
+  <section class="section" id="philosophy">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Design philosophy</span>
+        <h2 class="lower">Care, not containment.</h2>
+        <p class="lede">
+          Every product starts with an honest account of the environment it will enter. Design works outward from there:
+          nature-inspired forms, muted palettes drawn from the natural world and seamless construction.
+        </p>
+      </div>
+      <div class="pillars">
+        {
+          pillars.map((p) => (
+            <article data-reveal>
+              <span class="pi">
+                <Icon name={p.icon as 'shield'} size={26} />
+              </span>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Key features</span>
+        <h2 class="lower">Mindfully designed, engineered for safety.</h2>
+      </div>
+      <dl class="features">
+        {
+          features.map(([t, b]) => (
+            <div data-reveal>
+              <dt>{t}</dt>
+              <dd>{b}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section made" id="made">
+    <div class="wrap split-2">
+      <div data-reveal>
+        <span class="eyebrow">Made in South Africa</span>
+        <h2 class="lower">Designed for these environments. Made by us.</h2>
+        <p>
+          Because we manufacture entirely in-house, every product that leaves our facility was designed specifically for
+          these environments and the people inside them.
+        </p>
+        <span class="flag light">Content needed: factory photography and video</span>
+      </div>
+      <ol class="steps" data-reveal>
+        {
+          steps.map(([t, b], i) => (
+            <li>
+              <span>{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong>{t}</strong>
+                <p>{b}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split-2">
+      <div>
+        <span class="eyebrow">Quality and standards</span>
+        <h2 class="lower">Evidence you can specify with.</h2>
+      </div>
+      <div>
+        <p>
+          We will publish our quality management, certifications and test documentation here, product by product, as
+          they are confirmed. Until then, our team will answer any specification question directly.
+        </p>
+        <span class="flag">Content needed: confirmed certifications and test reports only</span>
+        <p><a class="link-arrow" href="/resources/#test-reports">Ask about test documentation <Icon name="arrow" size={16} /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+  }
+  .pillars article {
+    padding: 1.6rem;
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+  .pi {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--mint);
+    color: var(--teal-deep);
+    margin-bottom: 1rem;
+  }
+  .pillars h3 {
+    font-size: 1.1rem;
+    color: var(--teal);
+    margin-bottom: 0.4rem;
+  }
+  .pillars p {
+    color: var(--muted);
+    font-size: 0.94rem;
+    margin: 0;
+  }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem 2.4rem;
+    margin: 0;
+  }
+  .features div {
+    border-top: 1px solid var(--line);
+    padding-top: 1.1rem;
+  }
+  .features dt {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--teal);
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+  }
+  .features dd {
+    margin: 0;
+    color: var(--muted);
+  }
+  .made {
+    background: var(--teal-deep);
+    color: #e9f1ee;
+  }
+  .made h2 {
+    color: var(--white);
+  }
+  .made .eyebrow {
+    color: var(--mint);
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .steps span {
+    font-family: var(--font-display);
+    color: var(--mint);
+    font-weight: 600;
+  }
+  .steps strong {
+    color: var(--white);
+    font-weight: 500;
+  }
+  .steps p {
+    margin: 0.2rem 0 0;
+    color: rgba(233, 241, 238, 0.75);
+    font-size: 0.94rem;
+  }
+  @media (max-width: 960px) {
+    .pillars {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .features {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .pillars,
+    .features {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

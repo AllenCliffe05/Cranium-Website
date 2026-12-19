@@ -1,0 +1,287 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import Icon from '../../components/Icon.astro';
+import { finishGroups } from '../../data/site';
+
+const library = [
+  {
+    id: 'catalogue',
+    title: 'Product catalogue 2026',
+    body: 'Every range with photography, dimensions and colour options.',
+    format: 'PDF',
+    status: 'available',
+    action: 'brochure',
+  },
+  {
+    id: 'colours',
+    title: 'Colour and finish guide',
+    body: 'Plastic colours, wood grains, upholstery and mattress materials, with codes for specification.',
+    format: 'Online guide and PDF',
+    status: 'available',
+    href: '/resources/colours/',
+  },
+  {
+    id: 'data-sheets',
+    title: 'Product data sheets',
+    body: 'One sheet per product: dimensions, materials, options, fixing and care.',
+    format: 'PDF per product',
+    status: 'in-preparation',
+  },
+  {
+    id: 'bim',
+    title: 'BIM and CAD files',
+    body: 'Models for architects and interior designers to place Cranium products in plans.',
+    format: 'Revit, DWG',
+    status: 'in-preparation',
+  },
+  {
+    id: 'test-reports',
+    title: 'Test reports',
+    body: 'Test documentation will be published here as it becomes available. Ask our team about a specific product.',
+    format: 'PDF',
+    status: 'on-request',
+  },
+  {
+    id: 'care',
+    title: 'Installation and care guides',
+    body: 'Fixing, cleaning and maintenance guidance for each range.',
+    format: 'PDF per range',
+    status: 'in-preparation',
+  },
+] as const;
+
+const label = { available: 'Available', 'in-preparation': 'In preparation', 'on-request': 'Ask our team' } as const;
+
+const faqs = [
+  {
+    q: 'What are Cranium products made from?',
+    a: 'Most products are one-piece rotomoulded LLDPE shells. Soft seating and mattresses use institutional upholstery and covers, and some tables use woodgrain or stainless steel tops. Each product page lists its materials.',
+  },
+  {
+    q: 'Can products be fixed to the floor or wall?',
+    a: 'Many products can be anchored, and some can be sand-filled for weight. Fixing options are listed on each product page. Ask our team for guidance on your setting.',
+  },
+  {
+    q: 'Which colours can I choose?',
+    a: 'Plastic products come in twelve colours, and upholstery, wood grain and mattress options are listed in the colour and finish guide. Physical swatches are available on request.',
+  },
+  {
+    q: 'Do you supply outside South Africa?',
+    a: 'Yes. Cranium supplies internationally, directly and through distribution partners. Tell us where your project is and we will connect you with the right team.',
+  },
+];
+---
+
+<BaseLayout
+  title="Resources: catalogue, colour guide, data sheets and BIM files | Cranium"
+  description="Download the Cranium catalogue and colour guide, and request data sheets, BIM and CAD files, test documentation and care guides for anti-ligature furniture."
+>
+  <PageHero
+    eyebrow="Resources"
+    title="Everything you need to specify."
+    lede="Catalogue, colour guide, data sheets, BIM files and test documentation, in one library. Where a document is still being prepared, ask our team and we will help directly."
+    crumbs={[{ label: 'Resources' }]}
+  >
+    <button slot="actions" class="btn btn-primary" type="button" data-open-brochure>
+      <Icon name="download" size={18} /> Get the catalogue
+    </button>
+  </PageHero>
+
+  <section class="section-tight">
+    <div class="wrap">
+      <ul class="library">
+        {
+          library.map((d) => (
+            <li id={d.id} data-reveal>
+              <span class="icon">
+                <Icon name="download" size={22} />
+              </span>
+              <div class="text">
+                <h2>{d.title}</h2>
+                <p>{d.body}</p>
+                <small>{d.format}</small>
+              </div>
+              <span class:list={['status', d.status]}>{label[d.status]}</span>
+              <div class="act">
+                {'action' in d && d.action === 'brochure' ? (
+                  <button class="btn btn-primary" type="button" data-open-brochure>
+                    Get it by email
+                  </button>
+                ) : 'href' in d ? (
+                  <a class="btn btn-ghost" href={d.href}>
+                    Open the guide
+                  </a>
+                ) : (
+                  <a class="btn btn-ghost" href="#request">
+                    Request
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap split-2">
+      <div>
+        <span class="eyebrow">Colour and finish</span>
+        <h2 class="lower">A palette drawn from the natural world.</h2>
+        <p>
+          Each colour and finish is chosen for the effect it has on patients and staff. Browse the full guide with codes
+          for your specification, or request physical swatches.
+        </p>
+        <a class="btn btn-primary" href="/resources/colours/">Open the colour guide</a>
+      </div>
+      <div class="chips">
+        {
+          finishGroups
+            .slice(0, 4)
+            .flatMap((g) => g.items)
+            .slice(0, 30)
+            .map((c) => <span style={`--c:${c.hex}`} title={`${c.name} (${c.code})`} />)
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap split-2">
+      <div>
+        <span class="eyebrow">Specifier questions</span>
+        <h2 class="lower">Questions we are often asked.</h2>
+        <span class="flag">Content needed: confirm answers with the Cranium team</span>
+      </div>
+      <div class="faqs">
+        {
+          faqs.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint-mint" id="request">
+    <div class="wrap split-2">
+      <div>
+        <span class="eyebrow">Request documents</span>
+        <h2 class="lower">Tell us what you need.</h2>
+        <p>
+          Data sheets, BIM and CAD files, test documentation or care guides. Tell us the products and the project, and
+          our team will send what is available.
+        </p>
+      </div>
+      <LeadForm kind="documents" submitLabel="Request documents" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section-tight {
+    padding-bottom: var(--section);
+  }
+  .library {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .library li {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) 150px 180px;
+    gap: 1.2rem;
+    align-items: center;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 120px;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--mint-soft);
+    color: var(--teal);
+  }
+  .text h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.2rem;
+  }
+  .text p {
+    margin: 0 0 0.2rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .text small {
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .status {
+    justify-self: start;
+    padding: 0.3em 0.8em;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    background: var(--stone);
+    color: var(--muted);
+  }
+  .status.available {
+    background: var(--mint);
+    color: var(--teal-deep);
+  }
+  .act {
+    justify-self: end;
+  }
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.7rem;
+  }
+  .chips span {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  }
+  .faqs details {
+    border-bottom: 1px solid var(--line);
+    padding: 1.1rem 0;
+  }
+  .faqs summary {
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--teal);
+    font-size: 1.05rem;
+  }
+  .faqs p {
+    margin: 0.7rem 0 0;
+    color: var(--muted);
+  }
+  @media (max-width: 860px) {
+    .library li {
+      grid-template-columns: 44px minmax(0, 1fr);
+    }
+    .icon {
+      width: 44px;
+      height: 44px;
+    }
+    .status,
+    .act {
+      grid-column: 2;
+      justify-self: start;
+    }
+    .chips {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+</style>

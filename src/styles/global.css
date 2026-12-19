@@ -1,0 +1,338 @@
+/*
+  Cranium "Healing Spaces" design tokens.
+  Brand colours are taken from the 2026 catalogue artwork:
+  teal #365D6D (logo), mint #BDDBC9 (section bands), light grey #F2F2F2.
+  Headings use Quicksand as a web stand-in for the catalogue's All Round Gothic
+  (a commercial font that needs a web licence before launch).
+*/
+@import '@fontsource/quicksand/400.css';
+@import '@fontsource/quicksand/500.css';
+@import '@fontsource/quicksand/600.css';
+@import '@fontsource/rubik/300.css';
+@import '@fontsource/rubik/400.css';
+@import '@fontsource/rubik/500.css';
+
+:root {
+  --teal: #365d6d;
+  --teal-deep: #23424e;
+  --mint: #bddbc9;
+  --mint-soft: #e4f0e8;
+  --paper: #f6f4ef;
+  --stone: #ebe7df;
+  --sand: #d8c9b4;
+  --white: #ffffff;
+  --ink: #213239;
+  --muted: #5b6b70;
+  --line: rgba(54, 93, 109, 0.16);
+
+  --font-display: 'Quicksand', 'Avenir Next', system-ui, sans-serif;
+  --font-body: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-sm: 10px;
+  --radius: 22px;
+  --radius-lg: 36px;
+  --shadow: 0 18px 50px -24px rgba(35, 66, 78, 0.35);
+
+  --wrap: 1240px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --section: clamp(72px, 10vw, 140px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  height: auto;
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--teal);
+  line-height: 1.12;
+  margin: 0 0 0.5em;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(2.6rem, 6vw, 5rem);
+}
+h2 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+}
+h3 {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+strong {
+  font-weight: 500;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--teal);
+  opacity: 0.8;
+  margin-bottom: 1.1rem;
+}
+
+.lede {
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  color: var(--muted);
+  max-width: 40em;
+}
+
+.lower {
+  text-transform: lowercase;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.95em 1.6em;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.98rem;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn-primary {
+  background: var(--teal);
+  color: var(--white);
+}
+.btn-primary:hover {
+  background: var(--teal-deep);
+}
+.btn-ghost {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: transparent;
+}
+.btn-ghost:hover {
+  background: var(--teal);
+  color: var(--white);
+}
+.btn-light {
+  background: var(--white);
+  color: var(--teal);
+}
+.btn-light:hover {
+  background: var(--mint-soft);
+}
+.btn-mint {
+  background: var(--mint);
+  color: var(--teal-deep);
+}
+.btn-mint:hover {
+  background: var(--white);
+}
+
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 400;
+  color: var(--teal);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
+}
+.link-arrow:hover {
+  border-color: var(--teal);
+}
+
+/* Prototype content flags: shows Allen where real content is still needed. */
+.flag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.35em 0.8em;
+  border-radius: 999px;
+  background: #fbe9c9;
+  color: #7a5414;
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Gentle reveal on scroll */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.8s ease,
+      transform 0.8s ease;
+  }
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Inner-page building blocks ---------- */
+.section-head {
+  margin-bottom: clamp(28px, 4vw, 52px);
+  max-width: 760px;
+}
+.section-head.wide {
+  max-width: none;
+}
+.split-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: start;
+}
+.split-2 > * {
+  min-width: 0;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.2rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.6rem;
+  background: var(--white);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+a.card {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+a.card:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.card h3 {
+  font-size: 1.2rem;
+  color: var(--teal);
+}
+.card p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0;
+}
+.card-img {
+  margin: -1.6rem -1.6rem 0.6rem;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.prose {
+  max-width: 720px;
+}
+.prose h2 {
+  font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+  margin: 2.4rem 0 0.8rem;
+}
+.prose h3 {
+  margin: 1.6rem 0 0.5rem;
+}
+.prose p,
+.prose li {
+  color: var(--ink);
+}
+.note {
+  padding: 1.1rem 1.3rem;
+  border-radius: var(--radius-sm);
+  background: var(--mint-soft);
+  color: var(--teal-deep);
+  font-size: 0.93rem;
+}
+.tint {
+  background: var(--white);
+}
+.tint-mint {
+  background: var(--mint-soft);
+}
+@media (max-width: 860px) {
+  .split-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card .flag {
+  align-self: flex-start;
+}

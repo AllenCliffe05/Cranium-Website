@@ -1,0 +1,68 @@
+---
+// Tabs across the top of the Products section. "Coming soon" sits inside Products.
+interface Props {
+  active: 'all' | 'ranges' | 'coming-soon';
+}
+const { active } = Astro.props;
+const tabs = [
+  { id: 'all', label: 'All products', href: '/products/' },
+  { id: 'ranges', label: 'Ranges', href: '/products/ranges/' },
+  { id: 'coming-soon', label: 'Coming soon', href: '/products/coming-soon/' },
+];
+---
+
+<nav class="products-nav" aria-label="Products">
+  <div class="wrap">
+    <ul>
+      {
+        tabs.map((t) => (
+          <li>
+            <a href={t.href} aria-current={t.id === active ? 'page' : undefined}>
+              {t.label}
+              {t.id === 'coming-soon' && <span class="dot">New</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .products-nav {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: clamp(32px, 4vw, 56px);
+  }
+  ul {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 0;
+    text-decoration: none;
+    font-weight: 400;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+  a[aria-current='page'],
+  a:hover {
+    color: var(--teal);
+    border-color: var(--teal);
+  }
+  .dot {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 0.2em 0.6em;
+    border-radius: 999px;
+    background: var(--mint);
+    color: var(--teal-deep);
+  }
+</style>

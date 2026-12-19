@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ProductsNav from '../../../components/ProductsNav.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { ranges, productsInRange, type Range } from '../../../data/products';
+import { spaceBySlug } from '../../../data/spaces';
+
+export function getStaticPaths() {
+  return ranges.map((range) => ({ params: { range: range.slug }, props: { range } }));
+}
+const { range } = Astro.props as { range: Range };
+const items = productsInRange(range.slug);
+const spaceSlugs = [...new Set(items.flatMap((p) => p.spaces))];
+const others = ranges.filter((r) => r.slug !== range.slug);
+---
+
+<BaseLayout
+  title={`${range.name}: ${range.tagline.replace(/\.$/, '')} | Cranium`}
+  description={`${range.intro.slice(0, 150).replace(/\s\S*$/, '')}…`}
+  image={range.image}
+>
+  <PageHero
+    eyebrow="Products · Range"
+    title={range.name}
+    lede={range.intro}
+    crumbs={[{ label: 'Products', href: '/products/' }, { label: 'Ranges', href: '/products/ranges/' }, { label: range.name }]}
+    image={range.image}
+    imageAlt={`${range.name} in a room setting`}
+  >
+    <Fragment slot="actions">
+      <a class="btn btn-primary" href="#products">See the {items.length} products</a>
+      <button class="btn btn-ghost" type="button" data-open-brochure>Get the catalogue</button>
+    </Fragment>
+  </PageHero>
+  <ProductsNav active="ranges" />
+
+  <section class="facts">
+    <div class="wrap facts-grid">
+      <div><h2>Materials</h2><p>{range.materials.join(', ')}</p></div>
+      <div>
+        <h2>Suits these spaces</h2>
+        <p>
+          {spaceSlugs.map((s, i) => (
+            <>
+              <a href={`/spaces/${s}/`}>{spaceBySlug[s].name}</a>
+              {i < spaceSlugs.length - 1 ? ', ' : ''}
+            </>
+          ))}
+        </p>
+      </div>
+      <div><h2>Made by</h2><p>Cranium Medical Products, South Africa</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="products">
+    <div class="wrap">
+      <div class="grid">
+        {items.map((p) => <ProductCard product={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section others">
+    <div class="wrap">
+      <h2 class="lower">Other ranges</h2>
+      <div class="other-list">
+        {others.map((r) => (
+          <a href={`/products/${r.slug}/`}>
+            <img src={r.image} alt="" loading="lazy" />
+            <span>{r.name}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .facts {
+    margin-top: -1rem;
+  }
+  .facts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .facts-grid > div {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem;
+  }
+  .facts h2 {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+  }
+  .facts p {
+    margin: 0;
+  }
+  .facts a {
+    color: var(--teal);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+  .others {
+    background: var(--stone);
+  }
+  .other-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .other-list a {
+    text-decoration: none;
+    font-weight: 400;
+    color: var(--teal);
+  }
+  .other-list img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+    margin-bottom: 0.6rem;
+  }
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 700px) {
+    .facts-grid,
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
