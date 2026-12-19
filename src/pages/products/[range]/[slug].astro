@@ -6,6 +6,7 @@ import LeadForm from '../../../components/LeadForm.astro';
 import Icon from '../../../components/Icon.astro';
 import { productList, productsInRange, rangeBySlug, type Product } from '../../../data/products';
 import { spaceBySlug } from '../../../data/spaces';
+import { recolour } from '../../../data/recolour';
 import { plasticColours, bookMeetingHref, site } from '../../../data/site';
 
 export function getStaticPaths() {
@@ -16,6 +17,8 @@ const range = rangeBySlug[p.range];
 const related = productsInRange(p.range).filter((x) => x.slug !== p.slug).slice(0, 3);
 const isLLDPE = p.materials.some((m) => m.includes('LLDPE'));
 const url = `${site.url}/products/${p.range}/${p.slug}/`;
+const imgKey = p.image.split('/').pop()!.replace(/\.webp$/, '');
+const rc = isLLDPE ? recolour[imgKey] : undefined;
 
 const docs = [
   { title: 'Product data sheet', note: 'Dimensions, materials and specification', status: 'Request' },
@@ -64,7 +67,7 @@ const jsonLd = [
   <section class="detail">
     <div class="wrap detail-grid">
       <div class="media">
-        <div class="stage"><img src={p.image} alt={p.name} fetchpriority="high" /></div>
+        <div class="stage"><img src={p.image} alt={p.name} fetchpriority="high" data-stage-img data-mask={rc ? `/images/products/masks/${imgKey}.png` : undefined} data-ref={rc?.ref} /></div>
       </div>
 
       <div class="info">
@@ -80,14 +83,16 @@ const jsonLd = [
           isLLDPE && (
             <div class="picker" data-picker>
               <p class="picker-label">
-                Colour: <strong data-colour-name>{plasticColours[0].name}</strong> <small data-colour-code>{plasticColours[0].code}</small>
+                Colour: <strong data-colour-name>As shown</strong> <small data-colour-code>Choose a colour to preview it</small>
               </p>
               <div class="picker-row" role="radiogroup" aria-label="Choose a colour">
                 {plasticColours.map((c, i) => (
                   <button
                     type="button"
                     role="radio"
-                    aria-checked={i === 0 ? 'true' : 'false'}
+                    aria-checked="false"
+                    tabindex={i === 0 ? 0 : -1}
+                    data-hex={c.hex}
                     aria-label={`${c.name} (${c.code})`}
                     title={c.name}
                     data-name={c.name}
@@ -96,7 +101,10 @@ const jsonLd = [
                   />
                 ))}
               </div>
-              <p class="hint">Image shown in a catalogue colour. Colours on screen are indicative; <a href="/resources/colours/#swatches">request swatches</a>.</p>
+              <p class="hint">
+                {rc ? 'The image updates to preview each colour. ' : ''}Colours on screen are indicative; <a href="/resources/colours/#swatches">request swatches</a>.
+                {rc && <button type="button" class="reset" data-colour-reset hidden>Show original</button>}
+              </p>
             </div>
           )
         }
@@ -219,19 +227,95 @@ const jsonLd = [
 </BaseLayout>
 
 <script>
-  // Colour selector: updates the label and tells the quote form which colour was chosen.
+  // Colour selector: updates the label, tells the quote form which colour was chosen and,
+  // where a body mask exists, recolours the product image in the browser.
   document.querySelectorAll<HTMLElement>('[data-picker]').forEach((picker) => {
     const name = picker.querySelector<HTMLElement>('[data-colour-name]')!;
     const code = picker.querySelector<HTMLElement>('[data-colour-code]')!;
+    const reset = picker.querySelector<HTMLButtonElement>('[data-colour-reset]');
     const ctx = document.querySelector<HTMLInputElement>('#quote input[name="context"]');
     const base = ctx?.value ?? '';
-    const buttons = Array.from(picker.querySelectorAll<HTMLButtonElement>('button'));
+    const buttons = Array.from(picker.querySelectorAll<HTMLButtonElement>('button[role="radio"]'));
+    const img = document.querySelector<HTMLImageElement>('[data-stage-img]');
+    const original = img?.src ?? '';
+
+    // Prepare pixel data once: original pixels, body mask and the brightness ratio per pixel.
+    let prep: Promise<{ w: number; h: number; px: Uint8ClampedArray; mask: Uint8ClampedArray } | null> | null = null;
+    const load = (src: string) =>
+      new Promise<HTMLImageElement>((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = rej;
+        i.src = src;
+      });
+    const prepare = () => {
+      if (!img?.dataset.mask) return Promise.resolve(null);
+      prep ??= Promise.all([load(original), load(img.dataset.mask)])
+        .then(([o, m]) => {
+          const w = o.naturalWidth, h = o.naturalHeight;
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const g = c.getContext('2d', { willReadFrequently: true })!;
+          g.drawImage(o, 0, 0);
+          const px = g.getImageData(0, 0, w, h).data;
+          g.clearRect(0, 0, w, h);
+          g.drawImage(m, 0, 0, w, h);
+          const mask = g.getImageData(0, 0, w, h).data;
+          return { w, h, px, mask };
+        })
+        .catch(() => null);
+      return prep;
+    };
+    const paint = async (hex: string) => {
+      const d = await prepare();
+      if (!d || !img) return;
+      const ref = Number(img.dataset.ref) || 128;
+      const k = ref > 200 ? 0.6 : 1; // soften texture on very light bodies
+      const t = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      const out = new Uint8ClampedArray(d.px);
+      for (let i = 0; i < out.length; i += 4) {
+        const m = d.mask[i] / 255;
+        if (m === 0) continue;
+        const y = 0.2126 * d.px[i] + 0.7152 * d.px[i + 1] + 0.0722 * d.px[i + 2];
+        const r = 1 + (y / ref - 1) * k;
+        for (let c = 0; c < 3; c++) {
+          const v = r <= 1 ? t[c] * r : t[c] + (255 - t[c]) * Math.min(1, (r - 1) / Math.max(255 / ref - 1, 0.001));
+          out[i + c] = d.px[i + c] * (1 - m) + v * m;
+        }
+      }
+      const c = document.createElement('canvas');
+      c.width = d.w;
+      c.height = d.h;
+      c.getContext('2d')!.putImageData(new ImageData(out, d.w, d.h), 0, 0);
+      img.src = c.toDataURL('image/webp', 0.92);
+    };
+
     const choose = (b: HTMLButtonElement) => {
-      buttons.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      buttons.forEach((x) => {
+        x.setAttribute('aria-checked', String(x === b));
+        x.tabIndex = x === b ? 0 : -1;
+      });
       name.textContent = b.dataset.name!;
       code.textContent = b.dataset.code!;
       if (ctx) ctx.value = `${base}, colour ${b.dataset.name} (${b.dataset.code})`;
+      if (reset) reset.hidden = false;
+      paint(b.dataset.hex!);
     };
+    reset?.addEventListener('click', () => {
+      buttons.forEach((x, i) => {
+        x.setAttribute('aria-checked', 'false');
+        x.tabIndex = i === 0 ? 0 : -1;
+      });
+      name.textContent = 'As shown';
+      code.textContent = 'Choose a colour to preview it';
+      if (ctx) ctx.value = base;
+      if (img) img.src = original;
+      reset.hidden = true;
+    });
+    // Start loading the pixel data when the visitor shows interest, so the first click is quick.
+    picker.addEventListener('pointerenter', () => prepare(), { once: true });
+    picker.addEventListener('focusin', () => prepare(), { once: true });
     buttons.forEach((b, i) => {
       b.addEventListener('click', () => choose(b));
       b.addEventListener('keydown', (e) => {
@@ -464,6 +548,20 @@ const jsonLd = [
   }
   .hint a {
     color: var(--teal);
+  }
+  .reset {
+    margin-left: 0.4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--teal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .stage img {
+    transition: opacity 0.2s ease;
   }
   .info .ctas {
     margin: 1.6rem 0 2rem;
